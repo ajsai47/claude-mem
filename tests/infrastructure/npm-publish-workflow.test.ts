@@ -15,6 +15,7 @@ const notesCommand = workflow.jobs['release-notes'].steps.find(step => step.name
 const scriptPath = new URL('../../scripts/github-tagged-release.mjs', import.meta.url).pathname;
 const sha = 'a'.repeat(40);
 const appName = 'Claude-Mem-Messages.zip';
+const diskImageName = 'Claude-Mem-Messages.dmg';
 const roots: string[] = [];
 
 afterEach(() => {
@@ -30,6 +31,9 @@ const args = process.argv.slice(2);
 const { GITHUB_SHA: sha, GITHUB_REF_NAME: tag, GITHUB_REPOSITORY: repo } = process.env;
 const [command, operation] = args;
 function write(kind) { fs.appendFileSync('writes', kind + '\\n'); }
+// The zip keeps the original fixture file names; other assets get their own.
+const assetFile = name => name === 'Claude-Mem-Messages.zip' ? 'asset' : 'asset-' + name;
+const publicFile = name => name === 'Claude-Mem-Messages.zip' ? 'public.zip' : 'public-' + name;
 if (command === 'api') {
   if (operation === 'repos/' + repo + '/git/ref/tags/' + tag) {
     const type = fs.existsSync('annotated') ? 'tag' : 'commit';
@@ -38,7 +42,8 @@ if (command === 'api') {
     console.log(JSON.stringify({ object: { type: 'commit', sha: fs.readFileSync('tag', 'utf8') } }));
   } else if (operation === 'repos/' + repo + '/releases/tags/' + tag) {
     if (!fs.existsSync('release')) process.exit(1);
-    if (fs.existsSync('asset')) console.log(fs.readFileSync('asset', 'utf8'));
+    const name = args[args.indexOf('--jq') + 1].match(/select\\(\\.name == "([^"]+)"\\)/)[1];
+    if (fs.existsSync(assetFile(name))) console.log(fs.readFileSync(assetFile(name), 'utf8'));
   } else throw new Error('Unexpected GitHub request ' + operation);
 } else if (command === 'release' && operation === 'view') {
   if (!fs.existsSync('release')) process.exit(1);
@@ -52,20 +57,25 @@ if (command === 'api') {
   fs.copyFileSync(args[args.indexOf('--notes-file') + 1], 'release');
   write(args.includes('--prerelease') ? 'create-prerelease' : 'create-release');
 } else if (command === 'release' && operation === 'upload') {
-  if (args.includes('--clobber') || fs.existsSync('asset') || !fs.existsSync('release')) process.exit(1);
   const [file, label] = args[3].split('#');
-  fs.copyFileSync(file, 'public.zip');
+  const name = file.split('/').pop();
+  if (args.includes('--clobber') || fs.existsSync(assetFile(name)) || !fs.existsSync('release')) process.exit(1);
+  fs.copyFileSync(file, publicFile(name));
   const digest = 'sha256:' + createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-  fs.writeFileSync('asset', JSON.stringify({ label, state: 'uploaded', digest }));
+  fs.writeFileSync(assetFile(name), JSON.stringify({ label, state: 'uploaded', digest }));
   write('upload');
 } else throw new Error('Unexpected command ' + args.join(' '));
 `;
 const fakeCurl = `#!/usr/bin/env node
 const fs = require('node:fs');
 const args = process.argv.slice(2);
-const expected = 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/releases/download/' + process.env.GITHUB_REF_NAME + '/Claude-Mem-Messages.zip';
-if (args.at(-1) !== expected) process.exit(1);
-fs.copyFileSync('public.zip', args[args.indexOf('--output') + 1]);
+const prefix = 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/releases/download/' + process.env.GITHUB_REF_NAME + '/';
+const url = args.at(-1);
+if (!url.startsWith(prefix)) process.exit(1);
+const name = url.slice(prefix.length);
+const file = name === 'Claude-Mem-Messages.zip' ? 'public.zip' : 'public-' + name;
+if (!fs.existsSync(file)) process.exit(1);
+fs.copyFileSync(file, args[args.indexOf('--output') + 1]);
 `;
 
 function fixture(tag = 'v17.0.0') {
@@ -79,6 +89,7 @@ function fixture(tag = 'v17.0.0') {
   write('tag', sha);
   write('writes', '');
   write('release-artifacts/' + appName, 'first verified archive');
+  write('release-artifacts/' + diskImageName, 'first verified disk image');
   write('scripts/github-tagged-release.mjs', readFileSync(scriptPath, 'utf8'));
   write('package.json', JSON.stringify({ name: 'claude-mem', version: tag.slice(1) }));
   const notes = '### Messages for Mac\n\nDownload the app.\n';
@@ -120,19 +131,33 @@ describe.skipIf(process.platform === 'win32' || !Bun.which('jq') || !Bun.which('
     expect(f.read('release-notes/tagged-release-notes.md')).toBe(f.notes);
     expect(f.run(attachment).status).toBe(0);
     expect(f.read('release')).toBe(f.notes);
-    expect(f.read('writes')).toBe('create-release\nupload\n');
+    expect(f.read('writes')).toBe('create-release\nupload\nupload\n');
     expect(f.read('summary')).toContain(appName + ' sha256:');
+    expect(f.read('summary')).toContain(diskImageName + ' sha256:');
+    expect(JSON.parse(f.read('asset-' + diskImageName)).label).toBe(`Claude-Mem Messages disk image (${sha})`);
     f.write('annotated', '');
     f.write('release', 'Notes edited by a maintainer.');
     f.write('docs/CHANGELOG.md', '## [17.0.0]\nDated notes.');
     f.write('release-artifacts/' + appName, 'fresh build with new ZIP timestamps');
     expect(f.prepare().status).toBe(0);
     expect(f.run(attachment).status).toBe(0);
-    expect(f.read('writes')).toBe('create-release\nupload\n');
+    expect(f.read('writes')).toBe('create-release\nupload\nupload\n');
     expect(f.read('release')).toBe('Notes edited by a maintainer.');
     expect(f.read('public.zip')).toBe('first verified archive');
     f.write('public.zip', 'truncated download');
     expect(f.run(attachment).status).not.toBe(0);
+    f.write('public.zip', 'first verified archive');
+    expect(f.run(attachment).status).toBe(0);
+    f.write('public-' + diskImageName, 'truncated disk image');
+    expect(f.run(attachment).status).not.toBe(0);
+  });
+
+  test('a build without the disk image blocks publication after the zip', () => {
+    const f = fixture();
+    rmSync(join(f.root, 'release-artifacts', diskImageName));
+    expect(f.prepare().status).toBe(0);
+    expect(f.run(attachment).status).not.toBe(0);
+    expect(f.read('writes')).toBe('create-release\nupload\n');
   });
 
   test('a release created by the maintainer while publishing keeps their notes', () => {
@@ -141,7 +166,7 @@ describe.skipIf(process.platform === 'win32' || !Bun.which('jq') || !Bun.which('
     expect(f.prepare().status).toBe(0);
     expect(f.run(attachment).status).toBe(0);
     expect(f.read('release')).toBe('Maintainer title and notes');
-    expect(f.read('writes')).toBe('upload\n');
+    expect(f.read('writes')).toBe('upload\nupload\n');
   });
 
   test('a moved tag, missing notes, draft release, or differently attributed asset blocks publication', () => {
@@ -168,6 +193,6 @@ describe.skipIf(process.platform === 'win32' || !Bun.which('jq') || !Bun.which('
     f.write('annotated', '');
     expect(f.prepare().status).toBe(0);
     expect(f.run(attachment).status).toBe(0);
-    expect(f.read('writes')).toBe('create-prerelease\nupload\n');
+    expect(f.read('writes')).toBe('create-prerelease\nupload\nupload\n');
   });
 });

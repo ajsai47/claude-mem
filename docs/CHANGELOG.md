@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Messages for Mac
+
+- Claude-Mem Messages also ships as a disk image: open `Claude-Mem-Messages.dmg` and drag the app to Applications. With Developer ID secrets in the repository, release builds are signed, notarized and stapled, so macOS opens them without Open Anyway. [Download Claude-Mem Messages for macOS](https://github.com/thedotmack/claude-mem/releases/latest/download/Claude-Mem-Messages.dmg)
+
 ## [17.3.0] - 2026-12-08
 
 ## Critical fix

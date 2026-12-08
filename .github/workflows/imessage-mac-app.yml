@@ -73,6 +73,41 @@ jobs:
         run: swift build
       - name: Test
         run: swift test
+      # Pull requests always build the ad-hoc app; signing secrets never reach PR code.
+      - name: Import the Developer ID identity
+        if: github.event_name != 'pull_request'
+        env:
+          MAC_CERT_P12_BASE64: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          if [[ -z "$MAC_CERT_P12_BASE64" ]]; then
+            echo "No Developer ID secrets: building an ad-hoc signed app."
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(uuidgen)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          cert="$RUNNER_TEMP/developer-id.p12"
+          base64 --decode <<< "$MAC_CERT_P12_BASE64" > "$cert"
+          security import "$cert" -k "$keychain" -P "$MAC_CERT_PASSWORD" -T /usr/bin/codesign
+          rm -f "$cert"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
+          identity=$(security find-identity -v -p codesigning "$keychain" |
+            sed -nE 's/.*"(Developer ID Application: [^"]+)".*/\1/p' | head -n 1)
+          test -n "$identity"
+          echo "SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
+          if [[ -n "$APPLE_ID" ]]; then
+            xcrun notarytool store-credentials claude-mem-notary --keychain "$keychain" \
+              --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD"
+            echo "NOTARY_PROFILE=claude-mem-notary" >> "$GITHUB_ENV"
+            echo "NOTARY_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+          fi
       - name: Build the app
         run: |
           version=$(node -p "require('../../package.json').version")
@@ -103,10 +138,30 @@ jobs:
           test "$(uname -m)" = arm64
           "$app/Contents/MacOS/ClaudeMemMessages" --verify-bundle
           bun scripts/smoke-observer.ts "$app/Contents/Helpers/imessage-observer-arm64"
+      - name: Package the disk image
+        run: scripts/make-dmg.sh
+      - name: Verify the downloadable disk image
+        run: |
+          mount=$(mktemp -d)
+          hdiutil attach build/Claude-Mem-Messages.dmg -nobrowse -readonly -mountpoint "$mount"
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$mount/Claude-Mem Messages.app"
+          test "$(readlink "$mount/Applications")" = /Applications
+          version=$(node -p "require('../../package.json').version")
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$version"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = ai.cmem.messages
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/MacOS/ClaudeMemMessages" --verify-bundle
+          if [[ -n "${NOTARY_PROFILE:-}" ]]; then
+            xcrun stapler validate build/Claude-Mem-Messages.dmg
+            spctl --assess --type execute --verbose "$app"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: Claude-Mem-Messages
-          path: integrations/imessage-mac/build/Claude-Mem-Messages.zip
+          path: |
+            integrations/imessage-mac/build/Claude-Mem-Messages.zip
+            integrations/imessage-mac/build/Claude-Mem-Messages.dmg
           if-no-files-found: error
           overwrite: true
           retention-days: 14

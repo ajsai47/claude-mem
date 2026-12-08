@@ -2,11 +2,20 @@
 # Builds "Claude-Mem Messages.app" from this Swift package and zips it.
 # Usage: scripts/build-app.sh [version]   (run on a Mac with Xcode 15+, Bun and the locked observer dependencies)
 # Output: build/Claude-Mem Messages.app and build/Claude-Mem-Messages.zip
+# SIGN_IDENTITY: a "Developer ID Application: ..." keychain identity. Unset means ad-hoc.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 VERSION="${1:-$(node -p "require('../../package.json').version" 2>/dev/null || echo 0.0.0)}"
 APP="build/Claude-Mem Messages.app"
+IDENTITY="${SIGN_IDENTITY:--}"
+sign() {
+  if [[ "$IDENTITY" == - ]]; then
+    codesign --force --sign - --options runtime "$@"
+  else
+    codesign --force --timestamp --sign "$IDENTITY" --options runtime "$@"
+  fi
+}
 
 # A universal (Apple silicon + Intel) build needs Xcode; the plain toolchain
 # builds for this Mac only. Whichever build works, its own output is packaged.
@@ -32,12 +41,12 @@ for arch in arm64 x64; do
   helper="$APP/Contents/Helpers/imessage-observer-$arch"
   bun build observer/index.ts --compile --target="bun-darwin-$arch" \
     --no-compile-autoload-dotenv --no-compile-autoload-bunfig --outfile "$helper"
-  codesign --force --sign - --options runtime "$helper"
+  sign "$helper"
 done
 
-# Ad-hoc releases use macOS System Settings > Privacy & Security > Open Anyway
+# Ad-hoc builds use macOS System Settings > Privacy & Security > Open Anyway
 # on first open when prompted. Rebuilds may need a fresh Full Disk Access grant.
-codesign --force --sign - --options runtime "$APP"
+sign "$APP"
 codesign --verify --deep --strict --verbose "$APP"
 "$APP/Contents/MacOS/ClaudeMemMessages" --verify-bundle
 if [[ "$(uname -m)" == arm64 ]]; then native=arm64; else native=x64; fi

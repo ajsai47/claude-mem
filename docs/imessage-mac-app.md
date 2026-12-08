@@ -11,8 +11,8 @@ Choose **Messages on this Mac** to take notes on chats you pick, or **Photon lin
    npx claude-mem start
    ```
 
-2. Download and unzip the release, move **Claude-Mem Messages.app** to Applications, and open it. The universal app supports macOS 14 and later on Apple silicon and Intel Macs. [Download Claude-Mem Messages for macOS](https://github.com/thedotmack/claude-mem/releases/latest/download/Claude-Mem-Messages.zip)
-3. The current release is ad-hoc signed. If macOS blocks first open, use **System Settings → Privacy & Security → Open Anyway** for the official download. [Apple's first-open instructions](https://support.apple.com/en-us/102445)
+2. Download the disk image, open it and drag **Claude-Mem Messages** to **Applications**, then open the app. The universal app supports macOS 14 and later on Apple silicon and Intel Macs. [Download Claude-Mem Messages for macOS](https://github.com/thedotmack/claude-mem/releases/latest/download/Claude-Mem-Messages.dmg) (releases before the disk image have only the [zip](https://github.com/thedotmack/claude-mem/releases/latest/download/Claude-Mem-Messages.zip))
+3. A release built without the Developer ID secrets below is ad-hoc signed. If macOS blocks first open, use **System Settings → Privacy & Security → Open Anyway** for the official download. [Apple's first-open instructions](https://support.apple.com/en-us/102445)
 4. Choose the source at the top of the window. Switching sources stops the current listener before the other starts.
 
 ## Messages on this Mac
@@ -127,3 +127,17 @@ only by you.
 - `src/integrations/imessage-observer/attributed-body.ts`: reads message text
   that newer macOS versions store only in `attributedBody`.
 - `src/npx-cli/commands/imessage-mac.ts`: the `claude-mem imessage mac` commands.
+
+## Signed releases (maintainers)
+
+Tagged releases attach `Claude-Mem-Messages.dmg` and `Claude-Mem-Messages.zip`. With these repository secrets the app and disk image are signed with Developer ID, notarized and stapled, so macOS opens them without **Open Anyway**. Without them, both are ad-hoc signed. Pull request builds are always ad-hoc.
+
+| Secret | Value |
+| --- | --- |
+| `MAC_CERT_P12_BASE64` | A "Developer ID Application" certificate and its private key, exported as .p12, then `base64 -i cert.p12` |
+| `MAC_CERT_PASSWORD` | The .p12 export password |
+| `APPLE_ID` | The Apple ID email of the developer account |
+| `APPLE_TEAM_ID` | The 10-character team ID |
+| `APPLE_APP_SPECIFIC_PASSWORD` | An app-specific password from account.apple.com |
+
+`APPLE_ID` is optional: without it the release is signed but not notarized.

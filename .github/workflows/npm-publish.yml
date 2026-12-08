@@ -20,6 +20,7 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/imessage-mac-app.yml
+    secrets: inherit
 
   release-notes:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -109,9 +110,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          name=Claude-Mem-Messages.zip
-          file="release-artifacts/$name"
-          label="Claude-Mem Messages ($GITHUB_SHA)"
           tag_commit() {
             local ref
             ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME")
@@ -134,24 +132,31 @@ jobs:
           fi
           test "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')" = false
           test "$(tag_commit)" = "$GITHUB_SHA"
-          asset() {
-            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" \
-              --jq '.assets[] | select(.name == "Claude-Mem-Messages.zip")'
-          }
-          existing=$(asset)
-          if [[ -z "$existing" ]]; then
-            gh release upload "$GITHUB_REF_NAME" "$file#$label" --repo "$GITHUB_REPOSITORY"
+          # Upload each verified file once, then recheck the public bytes.
+          publish_asset() {
+            local name=$1 label=$2 file="release-artifacts/$1" existing expected download digest
+            asset() {
+              gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" \
+                --jq ".assets[] | select(.name == \"$name\")"
+            }
+            test -s "$file"
             existing=$(asset)
-            expected="sha256:$(sha256sum "$file" | cut -d ' ' -f1)"
-            test "$(jq -r '.digest' <<< "$existing")" = "$expected"
-          fi
-          # A new build on a retry can have different archive timestamps. Keep
-          # the verified asset for this exact commit and recheck its public bytes.
-          test "$(jq -r '.label' <<< "$existing")" = "$label"
-          test "$(jq -r '.state' <<< "$existing")" = uploaded
-          download="$RUNNER_TEMP/$name"
-          curl --fail --silent --show-error --location --retry 4 --retry-all-errors --max-time 90 \
-            --output "$download" "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$name"
-          digest="sha256:$(sha256sum "$download" | cut -d ' ' -f1)"
-          test "$digest" = "$(jq -r '.digest' <<< "$existing")"
-          printf '%s %s\n' "$name" "$digest" >> "$GITHUB_STEP_SUMMARY"
+            if [[ -z "$existing" ]]; then
+              gh release upload "$GITHUB_REF_NAME" "$file#$label" --repo "$GITHUB_REPOSITORY"
+              existing=$(asset)
+              expected="sha256:$(sha256sum "$file" | cut -d ' ' -f1)"
+              test "$(jq -r '.digest' <<< "$existing")" = "$expected"
+            fi
+            # A new build on a retry can have different archive timestamps. Keep
+            # the verified asset for this exact commit and recheck its public bytes.
+            test "$(jq -r '.label' <<< "$existing")" = "$label"
+            test "$(jq -r '.state' <<< "$existing")" = uploaded
+            download="$RUNNER_TEMP/$name"
+            curl --fail --silent --show-error --location --retry 4 --retry-all-errors --max-time 90 \
+              --output "$download" "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$name"
+            digest="sha256:$(sha256sum "$download" | cut -d ' ' -f1)"
+            test "$digest" = "$(jq -r '.digest' <<< "$existing")"
+            printf '%s %s\n' "$name" "$digest" >> "$GITHUB_STEP_SUMMARY"
+          }
+          publish_asset Claude-Mem-Messages.zip "Claude-Mem Messages ($GITHUB_SHA)"
+          publish_asset Claude-Mem-Messages.dmg "Claude-Mem Messages disk image ($GITHUB_SHA)"
