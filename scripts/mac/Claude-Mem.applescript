@@ -1,18 +1,26 @@
 -- Claude-Mem.app: the app people drag to Applications from the DMG.
 -- First launch: runs `npx claude-mem install --setup browser` in Terminal.
--- Later launches (memory already installed and the worker running): opens the local dashboard.
+-- Later launches: starts the worker if needed, then opens the local memory feed.
 
-property dashboardURL : "http://localhost:37777"
 property nodeURL : "https://nodejs.org"
 
 on run
 	set shellPath to "export PATH=/opt/homebrew/bin:/usr/local/bin:$HOME/.volta/bin:$HOME/.local/bin:$PATH; "
 
-	-- Already installed and running? Open the dashboard instead of reinstalling.
-	set workerUp to do shell script shellPath & "[ -d \"$HOME/.claude-mem\" ] && curl -s -o /dev/null -m 2 -w '%{http_code}' " & dashboardURL & " | grep -q '^[23]' && echo yes || echo no"
-	if workerUp is "yes" then
-		open location dashboardURL
-		return
+	-- The worker's port: CLAUDE_MEM_WORKER_PORT in ~/.claude-mem/settings.json, else 37700 + (uid % 100).
+	set workerPort to do shell script "p=$(/usr/bin/plutil -extract CLAUDE_MEM_WORKER_PORT raw -o - \"$HOME/.claude-mem/settings.json\" 2>/dev/null); [ -n \"$p\" ] && echo \"$p\" || echo $((37700 + $(id -u) % 100))"
+	set feedURL to "http://localhost:" & workerPort
+
+	-- Installed already? Make sure the worker runs, then open the memory feed.
+	set installed to do shell script "[ -d \"$HOME/.claude-mem\" ] && echo yes || echo no"
+	if installed is "yes" then
+		if not my workerUp(feedURL) then
+			do shell script shellPath & "(npx -y claude-mem@latest start >/dev/null 2>&1 &) ; for i in $(seq 1 30); do curl -s -o /dev/null -m 1 " & feedURL & "/api/health && exit 0; sleep 1; done; exit 0"
+		end if
+		if my workerUp(feedURL) then
+			open location feedURL
+			return
+		end if
 	end if
 
 	-- claude-mem needs Node.js 20 or later.
@@ -35,7 +43,12 @@ on run
 		"echo" & linefeed & ¬
 		"npx -y claude-mem@latest install --setup browser" & linefeed & ¬
 		"echo" & linefeed & ¬
-		"echo 'You can close this window. Open Claude-Mem again any time to reach your memory.'" & linefeed
+		"echo 'You can close this window. Open Claude-Mem again any time to see your memory feed.'" & linefeed
 	set cmdFile to do shell script "f=$(mktemp -t claude-mem-install).command; echo " & quoted form of script_ & " > \"$f\"; chmod +x \"$f\"; echo \"$f\""
 	do shell script "open -a Terminal " & quoted form of cmdFile
 end run
+
+on workerUp(feedURL)
+	set code to do shell script "curl -s -o /dev/null -m 2 -w '%{http_code}' " & feedURL & " || true"
+	return code starts with "2" or code starts with "3"
+end workerUp

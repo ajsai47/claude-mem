@@ -13,7 +13,7 @@ Without `DEVELOPER_ID`, the app has an ad-hoc signature. That's fine for testing
 
 `Claude-Mem.applescript` is a small launcher:
 
-- If `~/.claude-mem` exists and the worker answers on :37777, it opens the dashboard.
+- If Claude-Mem is installed, it starts the worker when it isn't running, then opens the local memory feed (My Work) in the browser. The port is `CLAUDE_MEM_WORKER_PORT` from `~/.claude-mem/settings.json`, else `37700 + (uid % 100)`.
 - If Node.js 20+ is missing, it offers nodejs.org.
 - Otherwise it opens Terminal and runs `npx -y claude-mem@latest install --setup browser`. It uses a `.command` file, so it needs no Automation permission.
 
