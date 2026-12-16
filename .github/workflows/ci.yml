@@ -30,22 +30,28 @@ jobs:
         with:
           bun-version: 1.4.4
 
-      # Content-keyed npm tarball cache. The repo intentionally gitignores
-      # package-lock.json, so keying ~/.npm on package.json avoids re-downloading
-      # tarballs while `clean-room-deps` remains explicitly uncached.
-      - name: Cache npm tarballs
+      # Content-keyed node_modules + npm tarball cache. Keyed on package.json
+      # + OS + Node version; `clean-room-deps` stays explicitly uncached.
+      - name: Cache node_modules and npm tarballs
+        id: npm-cache
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ hashFiles('package.json') }}
+          path: |
+            node_modules
+            ~/.npm
+          key: ${{ runner.os }}-node20-cpu-deps-${{ hashFiles('package.json') }}
           restore-keys: |
-            ${{ runner.os }}-npm-
+            ${{ runner.os }}-node20-cpu-deps-
 
       - name: Install dependencies
+        if: steps.npm-cache.outputs.cache-hit != 'true'
         env:
           # CPU-only runner: skip the CUDA download from NuGet (matches server-runtime-e2e-docker).
           ONNXRUNTIME_NODE_INSTALL: skip
-        run: npm install --no-audit --no-fund
+        run: |
+          # Pre-populate node-gyp headers once so parallel tree-sitter builds do not race on common.gypi.
+          npx --yes node-gyp install --target=v20.20.2 || true
+          npm install --no-audit --no-fund
 
       # Plugin installations execute the committed bundles directly. Check
       # them before rebuilding, which would hide a stale published worker or
@@ -127,18 +133,24 @@ jobs:
         with:
           bun-version: 1.4.4
 
-      - name: Cache npm tarballs
+      - name: Cache node_modules and npm tarballs
+        id: npm-cache
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ hashFiles('package.json') }}
+          path: |
+            node_modules
+            ~/.npm
+          key: ${{ runner.os }}-node20-cpu-deps-${{ hashFiles('package.json') }}
           restore-keys: |
-            ${{ runner.os }}-npm-
+            ${{ runner.os }}-node20-cpu-deps-
 
       - name: Install dependencies
+        if: steps.npm-cache.outputs.cache-hit != 'true'
         env:
           ONNXRUNTIME_NODE_INSTALL: skip
-        run: npm install --no-audit --no-fund
+        run: |
+          npx --yes node-gyp install --target=v20.20.2 || true
+          npm install --no-audit --no-fund
 
       - name: Install Fish and ripgrep for regression tests
         run: |
@@ -172,16 +184,22 @@ jobs:
         with:
           bun-version: 1.4.4
 
-      - name: Cache npm tarballs
+      - name: Cache node_modules and npm tarballs
+        id: npm-cache
         uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
         with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ hashFiles('package.json') }}
+          path: |
+            node_modules
+            ~/.npm
+          key: ${{ runner.os }}-node20-full-deps-${{ hashFiles('package.json') }}
           restore-keys: |
-            ${{ runner.os }}-npm-
+            ${{ runner.os }}-node20-full-deps-
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        if: steps.npm-cache.outputs.cache-hit != 'true'
+        run: |
+          npx --yes node-gyp install --target=v20.20.2 || true
+          npm install --no-audit --no-fund
 
       - name: Install Fish and ripgrep for regression tests
         run: |

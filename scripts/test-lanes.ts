@@ -98,14 +98,17 @@ export function extractShardArg(args: string[]): { shard: ShardSpec | null; rest
 
 /**
  * Deterministically partitions sorted test files across `total` shards using
- * round-robin striping so directory clusters stay balanced and the union across
- * shards 1..total equals `files` with zero overlap and zero dropped files.
+ * contiguous slicing so each shard preserves the exact unsharded file order
+ * and the union across shards 1..total equals `files` with zero overlap and
+ * zero dropped files.
  */
 export function selectShardFiles(files: string[], shard: ShardSpec): string[] {
   if (shard.total < 1 || shard.index < 1 || shard.index > shard.total) {
     throw new Error(`[test-lanes] invalid shard ${shard.index}/${shard.total}`);
   }
-  return files.filter((_, idx) => (idx % shard.total) + 1 === shard.index);
+  const start = Math.floor(((shard.index - 1) * files.length) / shard.total);
+  const end = Math.floor((shard.index * files.length) / shard.total);
+  return files.slice(start, end);
 }
 
 /** Proves that sharding `files` across `total` shards is disjoint and complete. */
