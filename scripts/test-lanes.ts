@@ -187,13 +187,28 @@ export async function runTestFilesInBatches(batches: string[][], runBatch: (batc
 async function runLane(lane: 'fast' | 'integration', extraArgs: string[]): Promise<number> {
   const { shard, rest } = extractShardArg(extraArgs);
   const laneFiles = filesForLane(lane);
-  const selected = shard ? selectShardFiles(laneFiles, shard) : laneFiles;
-  // `./` makes bun treat each entry as an exact path, not a substring filter.
-  const files = selected.map(path => `./${path}`);
   const commandPrefix = [process.execPath, 'test', ...rest];
-  const batches = splitTestFilesIntoCommandLineBatches(commandPrefix, files);
+  // Compute unsharded command-line batches first. When there are at least as
+  // many batches as shards (e.g. fast lane's 3 command-line batches across 3
+  // shards), sharding at the batch boundary guarantees every `bun test`
+  // invocation receives the exact same file list and order as unsharded CI.
+  const allFormatted = laneFiles.map(path => `./${path}`);
+  const unshardedBatches = splitTestFilesIntoCommandLineBatches(commandPrefix, allFormatted);
+  let batches: string[][];
+  if (!shard) {
+    batches = unshardedBatches;
+  } else if (unshardedBatches.length >= shard.total) {
+    const start = Math.floor(((shard.index - 1) * unshardedBatches.length) / shard.total);
+    const end = Math.floor((shard.index * unshardedBatches.length) / shard.total);
+    batches = unshardedBatches.slice(start, end);
+  } else {
+    const selected = selectShardFiles(laneFiles, shard);
+    // `./` makes bun treat each entry as an exact path, not a substring filter.
+    batches = splitTestFilesIntoCommandLineBatches(commandPrefix, selected.map(path => `./${path}`));
+  }
+  const filesCount = batches.reduce((sum, batch) => sum + batch.length, 0);
   const shardLabel = shard ? ` shard ${shard.index}/${shard.total}` : '';
-  console.log(`[test-lanes] ${lane}${shardLabel}: ${files.length} files in ${batches.length} bun test run(s)`);
+  console.log(`[test-lanes] ${lane}${shardLabel}: ${filesCount} files in ${batches.length} bun test run(s)`);
   const exitCode = await runTestFilesInBatches(batches, async batch => {
     const child = Bun.spawn([...commandPrefix, ...batch], { stdio: ['inherit', 'inherit', 'inherit'] });
     return await child.exited;
@@ -210,10 +225,10 @@ function checkLanes(): number {
   const covered = new Set([...fast, ...integration]);
   const missing = all.filter(path => !covered.has(path));
   const staleTimerHeavy = [...INTEGRATION_TIMER_HEAVY_FILES].filter(path => !all.includes(path));
-  const fastShardParity = verifyShardParity(fast, 2);
+  const fastShardParity = verifyShardParity(fast, 3);
   const integrationShardParity = verifyShardParity(integration, 3);
   console.log(`all test files: ${all.length}`);
-  console.log(`fast lane: ${fast.length} (2-shard parity: ${fastShardParity.ok}, sizes=${fastShardParity.sizes.join(',')})`);
+  console.log(`fast lane: ${fast.length} (3-shard parity: ${fastShardParity.ok}, sizes=${fastShardParity.sizes.join(',')})`);
   console.log(`integration lane: ${integration.length} (3-shard parity: ${integrationShardParity.ok}, sizes=${integrationShardParity.sizes.join(',')})`);
   console.log(`in both lanes: ${overlap.length}`);
   console.log(`in neither lane: ${missing.length}`);

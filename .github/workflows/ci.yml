@@ -114,13 +114,13 @@ jobs:
         run: python3 -B -m unittest discover -s tests/hermes -v
 
   test-fast:
-    name: test (fast lane ${{ matrix.shard }}/2)
+    name: test (fast lane ${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -161,8 +161,8 @@ jobs:
       - name: Build bundles for tests
         run: npm run build
 
-      - name: Test (fast lane shard ${{ matrix.shard }}/2)
-        run: bun scripts/test-lanes.ts fast --shard=${{ matrix.shard }}/2
+      - name: Test (fast lane shard ${{ matrix.shard }}/3)
+        run: bun scripts/test-lanes.ts fast --shard=${{ matrix.shard }}/3
 
   test-integration:
     name: test (integration lane ${{ matrix.shard }}/3)
