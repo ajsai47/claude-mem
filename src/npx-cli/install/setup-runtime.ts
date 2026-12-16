@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'fs';
 import { execFile, spawnSync } from 'child_process';
 import { createHash } from 'crypto';
 import { createRequire } from 'module';
@@ -679,6 +679,19 @@ export async function ensureUv(
 }
 
 /**
+ * Canonicalize `targetDir` through symlinks / Windows directory junctions so
+ * `bun install --frozen-lockfile` resolves workspace entries relative to the
+ * real directory instead of rewriting them as absolute paths (#7034).
+ */
+export function resolveInstallCwd(targetDir: string): string {
+  try {
+    return realpathSync(targetDir);
+  } catch {
+    return targetDir;
+  }
+}
+
+/**
  * `optional` also installs the server-runtime workspace's embedder, about
  * 300 MB. Plugin installs select only the root workspace, preserving native
  * optional dependencies such as sharp's platform packages.
@@ -692,6 +705,8 @@ export async function installPluginDependencies(
     throw new Error(`installPluginDependencies: no package.json at ${targetDir}`);
   }
 
+  const installCwd = resolveInstallCwd(targetDir);
+
   // Per CHANGELOG v12.6.1 -> v12.6.2: tree-sitter-swift's nested
   // tree-sitter-cli postinstall downloads a Rust binary and can hang the
   // install. Bun honors trustedDependencies; npm does not. We additionally
@@ -703,7 +718,7 @@ export async function installPluginDependencies(
   const runBunInstall = (): Promise<void> =>
     new Promise<void>((resolve, reject) => {
       execFile(bunPath, ['install', '--frozen-lockfile', '--ignore-scripts', ...(options.optional ? [] : ['--filter', 'claude-mem-plugin'])], {
-        cwd: targetDir,
+        cwd: installCwd,
         timeout: INSTALL_TIMEOUT_MS,
         maxBuffer: 16 * 1024 * 1024,
         ...(IS_WINDOWS ? { windowsHide: true } : {}),
