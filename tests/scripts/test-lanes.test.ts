@@ -2,9 +2,12 @@ import { describe, expect, it } from 'bun:test';
 import {
   WINDOWS_COMMAND_LINE_CHARACTER_LIMIT,
   commandLineLength,
+  extractShardArg,
   filesForLane,
   runTestFilesInBatches,
+  selectShardFiles,
   splitTestFilesIntoCommandLineBatches,
+  verifyShardParity,
 } from '../../scripts/test-lanes';
 
 describe('test-lanes command-line batching', () => {
@@ -63,5 +66,47 @@ describe('test-lanes command-line batching', () => {
 
   it('passes when every batch passes', async () => {
     expect(await runTestFilesInBatches([['./a'], ['./b']], async () => 0)).toBe(0);
+  });
+
+  it('parses --shard arguments and forwards remaining bun test args', () => {
+    expect(extractShardArg(['--shard=2/3', '--timeout', '20000'])).toEqual({
+      shard: { index: 2, total: 3 },
+      rest: ['--timeout', '20000'],
+    });
+    expect(extractShardArg(['--timeout', '5000', '--shard', '1/2'])).toEqual({
+      shard: { index: 1, total: 2 },
+      rest: ['--timeout', '5000'],
+    });
+    expect(extractShardArg(['--coverage'])).toEqual({
+      shard: null,
+      rest: ['--coverage'],
+    });
+    expect(() => extractShardArg(['--shard=0/2'])).toThrow(/invalid --shard/);
+    expect(() => extractShardArg(['--shard=3/2'])).toThrow(/invalid --shard/);
+    expect(() => extractShardArg(['--shard=abc'])).toThrow(/invalid --shard/);
+    expect(() => extractShardArg(['--shard=1/2', '--shard=2/2'])).toThrow(/duplicate --shard/);
+  });
+
+  it('maintains 100% shard parity across real fast (2 shards) and integration (3 shards) lanes', () => {
+    const fast = filesForLane('fast');
+    const integration = filesForLane('integration');
+
+    const fastParity = verifyShardParity(fast, 2);
+    expect(fastParity.ok).toBe(true);
+    expect(fastParity.missing).toBe(0);
+    expect(fastParity.duplicates).toBe(0);
+    expect(fastParity.sizes.reduce((a, b) => a + b, 0)).toBe(fast.length);
+
+    const integrationParity = verifyShardParity(integration, 3);
+    expect(integrationParity.ok).toBe(true);
+    expect(integrationParity.missing).toBe(0);
+    expect(integrationParity.duplicates).toBe(0);
+    expect(integrationParity.sizes.reduce((a, b) => a + b, 0)).toBe(integration.length);
+
+    const reassembledFast = [
+      ...selectShardFiles(fast, { index: 1, total: 2 }),
+      ...selectShardFiles(fast, { index: 2, total: 2 }),
+    ].sort();
+    expect(reassembledFast).toEqual(fast);
   });
 });

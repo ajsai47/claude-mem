@@ -59,6 +59,77 @@ export function filesForLane(lane: 'fast' | 'integration'): string[] {
   return listAllTestFiles().filter(path => isIntegrationFile(path) === (lane === 'integration'));
 }
 
+export interface ShardSpec {
+  index: number;
+  total: number;
+}
+
+/**
+ * Parses an optional `--shard=<index>/<total>` flag (1-based) and returns the
+ * remaining arguments to forward to `bun test`.
+ */
+export function extractShardArg(args: string[]): { shard: ShardSpec | null; rest: string[] } {
+  let shard: ShardSpec | null = null;
+  const rest: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    let rawValue: string | null = null;
+    if (arg === '--shard') {
+      rawValue = args[++i] ?? '';
+    } else if (arg.startsWith('--shard=')) {
+      rawValue = arg.slice('--shard='.length);
+    }
+    if (rawValue !== null) {
+      if (shard !== null) throw new Error('[test-lanes] duplicate --shard argument');
+      const match = /^(\d+)\/(\d+)$/.exec(rawValue);
+      if (!match) throw new Error(`[test-lanes] invalid --shard value "${rawValue}" (expected <index>/<total>)`);
+      const index = Number.parseInt(match[1], 10);
+      const total = Number.parseInt(match[2], 10);
+      if (total < 1 || index < 1 || index > total) {
+        throw new Error(`[test-lanes] invalid --shard range "${rawValue}" (expected 1 <= index <= total)`);
+      }
+      shard = { index, total };
+    } else {
+      rest.push(arg);
+    }
+  }
+  return { shard, rest };
+}
+
+/**
+ * Deterministically partitions sorted test files across `total` shards using
+ * round-robin striping so directory clusters stay balanced and the union across
+ * shards 1..total equals `files` with zero overlap and zero dropped files.
+ */
+export function selectShardFiles(files: string[], shard: ShardSpec): string[] {
+  if (shard.total < 1 || shard.index < 1 || shard.index > shard.total) {
+    throw new Error(`[test-lanes] invalid shard ${shard.index}/${shard.total}`);
+  }
+  return files.filter((_, idx) => (idx % shard.total) + 1 === shard.index);
+}
+
+/** Proves that sharding `files` across `total` shards is disjoint and complete. */
+export function verifyShardParity(files: string[], total: number): { ok: boolean; sizes: number[]; missing: number; duplicates: number } {
+  const seen = new Set<string>();
+  let duplicates = 0;
+  const sizes: number[] = [];
+  for (let index = 1; index <= total; index++) {
+    const part = selectShardFiles(files, { index, total });
+    sizes.push(part.length);
+    for (const file of part) {
+      if (seen.has(file)) duplicates++;
+      seen.add(file);
+    }
+  }
+  const missing = files.filter(file => !seen.has(file)).length;
+  return {
+    ok: missing === 0 && duplicates === 0 && seen.size === files.length && sizes.every(s => s > 0),
+    sizes,
+    missing,
+    duplicates,
+  };
+}
+
 /**
  * Windows' CreateProcess caps lpCommandLine at 32,767 characters including the
  * terminating null, so 32,766 are usable. The fast lane's ~900 paths come to
@@ -111,16 +182,20 @@ export async function runTestFilesInBatches(batches: string[][], runBatch: (batc
 }
 
 async function runLane(lane: 'fast' | 'integration', extraArgs: string[]): Promise<number> {
+  const { shard, rest } = extractShardArg(extraArgs);
+  const laneFiles = filesForLane(lane);
+  const selected = shard ? selectShardFiles(laneFiles, shard) : laneFiles;
   // `./` makes bun treat each entry as an exact path, not a substring filter.
-  const files = filesForLane(lane).map(path => `./${path}`);
-  const commandPrefix = [process.execPath, 'test', ...extraArgs];
+  const files = selected.map(path => `./${path}`);
+  const commandPrefix = [process.execPath, 'test', ...rest];
   const batches = splitTestFilesIntoCommandLineBatches(commandPrefix, files);
-  console.log(`[test-lanes] ${lane}: ${files.length} files in ${batches.length} bun test run(s)`);
+  const shardLabel = shard ? ` shard ${shard.index}/${shard.total}` : '';
+  console.log(`[test-lanes] ${lane}${shardLabel}: ${files.length} files in ${batches.length} bun test run(s)`);
   const exitCode = await runTestFilesInBatches(batches, async batch => {
     const child = Bun.spawn([...commandPrefix, ...batch], { stdio: ['inherit', 'inherit', 'inherit'] });
     return await child.exited;
   });
-  if (exitCode !== 0) console.error(`[test-lanes] ${lane}: a bun test run failed (exit ${exitCode})`);
+  if (exitCode !== 0) console.error(`[test-lanes] ${lane}${shardLabel}: a bun test run failed (exit ${exitCode})`);
   return exitCode;
 }
 
@@ -132,14 +207,21 @@ function checkLanes(): number {
   const covered = new Set([...fast, ...integration]);
   const missing = all.filter(path => !covered.has(path));
   const staleTimerHeavy = [...INTEGRATION_TIMER_HEAVY_FILES].filter(path => !all.includes(path));
+  const fastShardParity = verifyShardParity(fast, 2);
+  const integrationShardParity = verifyShardParity(integration, 3);
   console.log(`all test files: ${all.length}`);
-  console.log(`fast lane: ${fast.length}`);
-  console.log(`integration lane: ${integration.length}`);
+  console.log(`fast lane: ${fast.length} (2-shard parity: ${fastShardParity.ok}, sizes=${fastShardParity.sizes.join(',')})`);
+  console.log(`integration lane: ${integration.length} (3-shard parity: ${integrationShardParity.ok}, sizes=${integrationShardParity.sizes.join(',')})`);
   console.log(`in both lanes: ${overlap.length}`);
   console.log(`in neither lane: ${missing.length}`);
   console.log(`timer-heavy entries that match no file: ${staleTimerHeavy.length}`);
   for (const path of [...overlap, ...missing, ...staleTimerHeavy]) console.log(`  ${path}`);
-  return overlap.length + missing.length + staleTimerHeavy.length === 0 && fast.length + integration.length === all.length ? 0 : 1;
+  return (
+    overlap.length + missing.length + staleTimerHeavy.length === 0 &&
+    fast.length + integration.length === all.length &&
+    fastShardParity.ok &&
+    integrationShardParity.ok
+  ) ? 0 : 1;
 }
 
 if (import.meta.main) {

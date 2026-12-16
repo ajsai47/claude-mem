@@ -15,13 +15,9 @@ concurrency:
 
 jobs:
   build:
-    name: typecheck · build · test · bundle-size
+    name: typecheck · build · bundle-size · static-guards
     runs-on: ubuntu-latest
-    # 35 minutes: the slowest full run measured, plus a quarter for a slower runner. PR #6210's run on 8816dd441
-    # (2026-11-17) took 27.6 minutes (npm install 4.2, fast lane 7.6, integration lane 14.2); My Work's browser
-    # tests add about 5 minutes to the integration lane. At 25 the run before it was cancelled with 32 files left.
-    # The deadline only stops a hung run.
-    timeout-minutes: 35
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -34,18 +30,22 @@ jobs:
         with:
           bun-version: 1.4.4
 
-      # The repo intentionally gitignores package-lock.json (.gitignore), so
-      # `cache: 'npm'` and `npm ci` (both require a committed lockfile) cannot
-      # be used here — matches windows.yml / npm-publish.yml, which install the
-      # same way.
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      # Content-keyed npm tarball cache. The repo intentionally gitignores
+      # package-lock.json, so keying ~/.npm on package.json avoids re-downloading
+      # tarballs while `clean-room-deps` remains explicitly uncached.
+      - name: Cache npm tarballs
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
 
-      - name: Install Fish and ripgrep for regression tests
-        run: |
-          sudo apt-get update && sudo apt-get install -y fish ripgrep
-          fish --version
-          rg --version
+      - name: Install dependencies
+        env:
+          # CPU-only runner: skip the CUDA download from NuGet (matches server-runtime-e2e-docker).
+          ONNXRUNTIME_NODE_INSTALL: skip
+        run: npm install --no-audit --no-fund
 
       # Plugin installations execute the committed bundles directly. Check
       # them before rebuilding, which would hide a stale published worker or
@@ -71,20 +71,10 @@ jobs:
       - name: Provider import CLI and real-worker smoke
         run: python3 tests/fixtures/import-provider-smoke.py
 
-      # The in-process server-runtime smoke test (tests/server/server-runtime-smoke.test.ts,
-      # #2550) runs here with no Docker: it boots the server HTTP surface in
-      # process, loads a mode, creates a key, makes an authed request, and
-      # checks the viewer responds. This gives every PR real server-runtime
-      # coverage. The full pg+redis e2e is the docker-gated job below.
-      #
-      # Scoped to tests/ because services/sync-hub/test is a vitest-pool-workers
-      # suite (imports cloudflare:test — unresolvable under bun test); it runs
-      # in the dedicated sync-hub job below.
-      # The root suite runs as two lanes (scripts/test-lanes.ts): the fast unit
-      # lane is `npm test`; the integration lane holds real Chrome, tree-sitter
-      # grammar builds and end-to-end installs. Together they cover every file
-      # `bun test tests` finds, which the lane check proves on every PR.
-      - name: Test lanes cover every test file
+      # The root suite runs as two sharded lanes (scripts/test-lanes.ts):
+      # `check` proves the lanes are disjoint, cover every test file, and have
+      # 100% shard parity across fast (2 shards) and integration (3 shards).
+      - name: Test lanes cover every test file (and shard parity)
         run: bun scripts/test-lanes.ts check
 
       # Pure static guards over src/ that until now only ran by hand: hook
@@ -97,8 +87,110 @@ jobs:
           npm run lint:hook-io
           npm run lint:spawn-env
 
-      - name: Test (fast lane)
-        run: bun scripts/test-lanes.ts fast
+      # openclaw's suite lives outside tests/ (openclaw/src/index.test.ts), so
+      # the scoped step above no longer reaches it — run it explicitly.
+      - name: Test (openclaw)
+        run: bun test ./openclaw
+
+      # The cowork plugin's suite lives outside tests/ (cowork/test), so the
+      # scoped lane check above never reaches it — run it explicitly, the same
+      # way openclaw's out-of-tree suite is run.
+      - name: Test (cowork)
+        run: bun test ./cowork/test
+
+      - name: Test (cowork standalone hooks)
+        run: node cowork/test/run-tests.mjs
+
+      - name: Test (agent cost report, Python)
+        run: python3 -B -m unittest discover -s plugin/skills/agent-cost-report/scripts/tests -v
+
+      - name: Test (Hermes provider, Python)
+        run: python3 -B -m unittest discover -s tests/hermes -v
+
+  test-fast:
+    name: test (fast lane ${{ matrix.shard }}/2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+
+      - name: Install Bun (worker runtime + test runner)
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Cache npm tarballs
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
+      - name: Install dependencies
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip
+        run: npm install --no-audit --no-fund
+
+      - name: Install Fish and ripgrep for regression tests
+        run: |
+          sudo apt-get update && sudo apt-get install -y fish ripgrep
+          fish --version
+          rg --version
+
+      - name: Build bundles for tests
+        run: npm run build
+
+      - name: Test (fast lane shard ${{ matrix.shard }}/2)
+        run: bun scripts/test-lanes.ts fast --shard=${{ matrix.shard }}/2
+
+  test-integration:
+    name: test (integration lane ${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+
+      - name: Install Bun (worker runtime + test runner)
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Cache npm tarballs
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Fish and ripgrep for regression tests
+        run: |
+          sudo apt-get update && sudo apt-get install -y fish ripgrep
+          fish --version
+          rg --version
+
+      - name: Build bundles for tests
+        run: npm run build
 
       # tests/integration/hooks-module-engine.test.ts runs the hooks module on
       # two Claude Codes. 2.1.326 is the first that runs every mod's engine
@@ -125,33 +217,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: time google-chrome --headless --no-sandbox --disable-gpu --dump-dom about:blank
 
-      - name: Test (integration lane)
+      - name: Test (integration lane shard ${{ matrix.shard }}/3)
         if: ${{ !cancelled() }}
         env:
           CLAUDE_MEM_TEST_PGVECTOR: '1'
           CLAUDE_MEM_TEST_HOOKS_MODULE_ENGINE: '1'
           CLAUDE_MEM_TEST_HOOKS_MODULE_OLDER_CLAUDE: ${{ runner.temp }}/claude-code-2.1.287/node_modules/.bin/claude
-        run: bun scripts/test-lanes.ts integration
-
-      # openclaw's suite lives outside tests/ (openclaw/src/index.test.ts), so
-      # the scoped step above no longer reaches it — run it explicitly.
-      - name: Test (openclaw)
-        run: bun test ./openclaw
-
-      # The cowork plugin's suite lives outside tests/ (cowork/test), so the
-      # scoped lane check above never reaches it — run it explicitly, the same
-      # way openclaw's out-of-tree suite is run.
-      - name: Test (cowork)
-        run: bun test ./cowork/test
-
-      - name: Test (cowork standalone hooks)
-        run: node cowork/test/run-tests.mjs
-
-      - name: Test (agent cost report, Python)
-        run: python3 -B -m unittest discover -s plugin/skills/agent-cost-report/scripts/tests -v
-
-      - name: Test (Hermes provider, Python)
-        run: python3 -B -m unittest discover -s tests/hermes -v
+        run: bun scripts/test-lanes.ts integration --shard=${{ matrix.shard }}/3
 
   sync-hub:
     name: sync-hub worker (DO anti-pattern grep · vitest · WS suite)
@@ -232,7 +304,17 @@ jobs:
         with:
           bun-version: 1.4.4
 
+      - name: Cache npm tarballs
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
       - name: Install repository dependencies
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip
         run: npm install --no-audit --no-fund
 
       - name: Install sync-api dependencies
@@ -310,7 +392,17 @@ jobs:
         with:
           bun-version: 1.4.4
 
+      - name: Cache npm tarballs
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
       - name: Install repository dependencies
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip
         run: npm install --no-audit --no-fund
 
       - name: bm25 and hybrid search, vector writes and backfill
@@ -399,6 +491,14 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.4
+
+      - name: Cache npm tarballs
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
 
       # See note in the build job: no committed lockfile, so npm install.
       - name: Install dependencies
