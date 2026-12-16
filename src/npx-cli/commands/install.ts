@@ -1533,10 +1533,22 @@ export async function promptProvider(
   const persistedSettings = readPersistedInstallerSettings();
 
   const useSubscriptionAuth = () => {
-    const wrote = mergeSettings(buildAnthropicMaxLocalSettings(persistedSettings));
+    const existingEnv = loadClaudeMemEnv();
+    const preserveExistingApiKey =
+      options.providerSource === 'browser' &&
+      (persistedSettings.CLAUDE_MEM_CLAUDE_AUTH_METHOD === 'api-key' || Boolean(existingEnv.ANTHROPIC_API_KEY?.trim()));
+    const localSettings = buildAnthropicMaxLocalSettings(persistedSettings);
+    if (preserveExistingApiKey) {
+      localSettings.CLAUDE_MEM_CLAUDE_AUTH_METHOD = 'api-key';
+    }
+    const wrote = mergeSettings(localSettings);
     if (!wrote) {
       p.cancel('Could not save the local Anthropic Max configuration.');
       process.exit(1);
+    }
+    if (preserveExistingApiKey) {
+      log.info('Disabled cloud sync and preserved your existing local Anthropic API key configuration.');
+      return;
     }
     saveClaudeMemEnv({
       ANTHROPIC_API_KEY: '',
