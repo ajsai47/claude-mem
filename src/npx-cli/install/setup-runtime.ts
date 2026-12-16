@@ -1,8 +1,11 @@
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'fs';
 import { execFile, spawnSync } from 'child_process';
 import { createHash } from 'crypto';
+import * as http from 'http';
+import * as https from 'https';
 import { createRequire } from 'module';
 import { dirname, join } from 'path';
+import * as tls from 'tls';
 import { gunzipSync, inflateRawSync } from 'zlib';
 import { classifyError, ErrorSeverity } from './error-taxonomy.js';
 import { installerError, type InstallSummary } from './error-reporter.js';
@@ -245,7 +248,132 @@ export function parseRuntimeChecksum(checksums: string, assetName: string): stri
   return matches[0];
 }
 
-async function downloadRuntimeAsset(url: string, timeoutMs: number): Promise<Buffer> {
+/**
+ * Resolve an HTTP(S) proxy URL from standard environment variables while
+ * honouring `NO_PROXY` / `no_proxy` bypass rules (#7038).
+ */
+export function resolveProxyForUrl(
+  targetUrl: string,
+  env: Record<string, string | undefined> = process.env,
+): string | undefined {
+  const parsed = new URL(targetUrl);
+  const noProxy = (env.NO_PROXY ?? env.no_proxy ?? '').trim();
+  if (noProxy) {
+    const host = parsed.hostname.toLowerCase();
+    for (const rawEntry of noProxy.split(',')) {
+      const entry = rawEntry.trim().toLowerCase().replace(/:\d+$/, '');
+      if (!entry) continue;
+      if (entry === '*') return undefined;
+      const bare = entry.replace(/^\./, '');
+      if (host === bare || host.endsWith(`.${bare}`)) return undefined;
+    }
+  }
+  const proxy = parsed.protocol === 'https:'
+    ? (env.HTTPS_PROXY ?? env.https_proxy ?? env.HTTP_PROXY ?? env.http_proxy)
+    : (env.HTTP_PROXY ?? env.http_proxy);
+  const trimmed = proxy?.trim();
+  return trimmed || undefined;
+}
+
+function downloadViaHttpProxy(
+  url: string,
+  proxyUrl: string,
+  timeoutMs: number,
+  env: Record<string, string | undefined>,
+  redirectsLeft = 5,
+): Promise<Buffer> {
+  return new Promise<Buffer>((resolve, reject) => {
+    const target = new URL(url);
+    const proxy = new URL(proxyUrl);
+    const proxyAuth = proxy.username || proxy.password
+      ? `Basic ${Buffer.from(`${decodeURIComponent(proxy.username)}:${decodeURIComponent(proxy.password)}`).toString('base64')}`
+      : undefined;
+    const deadline = timeoutMs > 0 ? Date.now() + timeoutMs : 0;
+    const remaining = (): number => (deadline > 0 ? Math.max(1, deadline - Date.now()) : 0);
+
+    const handleResponse = (res: http.IncomingMessage) => {
+      const status = res.statusCode ?? 0;
+      if (status >= 300 && status < 400 && res.headers.location && redirectsLeft > 0) {
+        res.resume();
+        const nextUrl = new URL(res.headers.location, url).toString();
+        const nextProxy = resolveProxyForUrl(nextUrl, env);
+        if (nextProxy) {
+          downloadViaHttpProxy(nextUrl, nextProxy, remaining(), env, redirectsLeft - 1).then(resolve, reject);
+        } else {
+          downloadRuntimeAsset(nextUrl, remaining(), env).then(resolve, reject);
+        }
+        return;
+      }
+      if (status < 200 || status >= 300) {
+        res.resume();
+        reject(new Error(`GET ${url} answered HTTP ${status}`));
+        return;
+      }
+      const chunks: Buffer[] = [];
+      res.on('data', (chunk: Buffer | string) => chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk));
+      res.on('end', () => resolve(Buffer.concat(chunks)));
+      res.on('error', reject);
+    };
+
+    if (target.protocol === 'http:') {
+      const headers: Record<string, string> = { Host: target.host };
+      if (proxyAuth) headers['Proxy-Authorization'] = proxyAuth;
+      const req = http.request({
+        hostname: proxy.hostname,
+        port: Number(proxy.port || 80),
+        method: 'GET',
+        path: target.toString(),
+        headers,
+      }, handleResponse);
+      if (timeoutMs > 0) req.setTimeout(remaining(), () => req.destroy(new Error(`GET ${url} timed out`)));
+      req.on('error', reject);
+      req.end();
+      return;
+    }
+
+    const targetPort = Number(target.port || 443);
+    const connectHeaders: Record<string, string> = { Host: `${target.hostname}:${targetPort}` };
+    if (proxyAuth) connectHeaders['Proxy-Authorization'] = proxyAuth;
+    const connectReq = http.request({
+      hostname: proxy.hostname,
+      port: Number(proxy.port || 80),
+      method: 'CONNECT',
+      path: `${target.hostname}:${targetPort}`,
+      headers: connectHeaders,
+    });
+    if (timeoutMs > 0) connectReq.setTimeout(remaining(), () => connectReq.destroy(new Error(`CONNECT ${url} timed out`)));
+    connectReq.on('connect', (res, socket) => {
+      if (res.statusCode !== 200) {
+        socket.destroy();
+        reject(new Error(`Proxy CONNECT to ${target.hostname}:${targetPort} answered HTTP ${res.statusCode ?? 0}`));
+        return;
+      }
+      const tlsSocket = tls.connect({ socket, servername: target.hostname });
+      const req = https.request({
+        hostname: target.hostname,
+        port: targetPort,
+        method: 'GET',
+        path: `${target.pathname}${target.search}`,
+        createConnection: () => tlsSocket,
+      }, handleResponse);
+      if (timeoutMs > 0) req.setTimeout(remaining(), () => req.destroy(new Error(`GET ${url} timed out`)));
+      req.on('error', reject);
+      req.end();
+    });
+    connectReq.on('error', reject);
+    connectReq.end();
+  });
+}
+
+export async function downloadRuntimeAsset(
+  url: string,
+  timeoutMs: number,
+  env: Record<string, string | undefined> = process.env,
+): Promise<Buffer> {
+  const proxyUrl = resolveProxyForUrl(url, env);
+  if (proxyUrl) {
+    return downloadViaHttpProxy(url, proxyUrl, timeoutMs, env);
+  }
   const signal = timeoutMs === 0 ? undefined : AbortSignal.timeout(timeoutMs);
   const response = await fetch(url, { signal, redirect: 'follow' });
   if (!response.ok) throw new Error(`GET ${url} answered HTTP ${response.status}`);
