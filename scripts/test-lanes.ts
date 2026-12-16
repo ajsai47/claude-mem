@@ -111,13 +111,67 @@ export function selectShardFiles(files: string[], shard: ShardSpec): string[] {
   return files.slice(start, end);
 }
 
+/**
+ * Deterministic runtime weight estimate for integration-lane files so slow
+ * Playwright `.browser.test.ts` and deep-search E2E suites are balanced evenly
+ * across shards instead of clustering in the last alphabetical shard.
+ */
+export function estimateIntegrationFileWeight(file: string): number {
+  if (file.endsWith('.browser.test.ts')) {
+    if (file.includes('setup-flow')) return 115;
+    if (file.includes('focus-area-page')) return 72;
+    if (
+      file.includes('feed-scroll-commands') ||
+      file.includes('rules-areas-past') ||
+      file.includes('request-page') ||
+      file.includes('board-views')
+    ) {
+      return 38;
+    }
+    return 18;
+  }
+  if (file.includes('deep-search-') || file.includes('large-query-batch')) return 27;
+  return 1.5;
+}
+
+/**
+ * Longest-Processing-Time (LPT) deterministic shard packer for the integration
+ * lane. Assigns heaviest files first to the lightest shard, then restores the
+ * original alphabetical order inside each shard. Union across 1..total equals
+ * `files` with zero overlap and zero dropped files.
+ */
+export function selectBalancedShardFiles(files: string[], shard: ShardSpec): string[] {
+  if (shard.total < 1 || shard.index < 1 || shard.index > shard.total) {
+    throw new Error(`[test-lanes] invalid shard ${shard.index}/${shard.total}`);
+  }
+  const buckets: string[][] = Array.from({ length: shard.total }, () => []);
+  const loads = new Array<number>(shard.total).fill(0);
+  const ranked = [...files].sort((a, b) => {
+    const diff = estimateIntegrationFileWeight(b) - estimateIntegrationFileWeight(a);
+    return diff !== 0 ? diff : a.localeCompare(b);
+  });
+  for (const file of ranked) {
+    let best = 0;
+    for (let i = 1; i < shard.total; i++) {
+      if (loads[i] < loads[best]) best = i;
+    }
+    buckets[best].push(file);
+    loads[best] += estimateIntegrationFileWeight(file);
+  }
+  return buckets[shard.index - 1].sort();
+}
+
 /** Proves that sharding `files` across `total` shards is disjoint and complete. */
-export function verifyShardParity(files: string[], total: number): { ok: boolean; sizes: number[]; missing: number; duplicates: number } {
+export function verifyShardParity(
+  files: string[],
+  total: number,
+  selector: (files: string[], shard: ShardSpec) => string[] = selectShardFiles,
+): { ok: boolean; sizes: number[]; missing: number; duplicates: number } {
   const seen = new Set<string>();
   let duplicates = 0;
   const sizes: number[] = [];
   for (let index = 1; index <= total; index++) {
-    const part = selectShardFiles(files, { index, total });
+    const part = selector(files, { index, total });
     sizes.push(part.length);
     for (const file of part) {
       if (seen.has(file)) duplicates++;
@@ -202,7 +256,9 @@ async function runLane(lane: 'fast' | 'integration', extraArgs: string[]): Promi
     const end = Math.floor((shard.index * unshardedBatches.length) / shard.total);
     batches = unshardedBatches.slice(start, end);
   } else {
-    const selected = selectShardFiles(laneFiles, shard);
+    const selected = lane === 'integration'
+      ? selectBalancedShardFiles(laneFiles, shard)
+      : selectShardFiles(laneFiles, shard);
     // `./` makes bun treat each entry as an exact path, not a substring filter.
     batches = splitTestFilesIntoCommandLineBatches(commandPrefix, selected.map(path => `./${path}`));
   }
@@ -226,7 +282,7 @@ function checkLanes(): number {
   const missing = all.filter(path => !covered.has(path));
   const staleTimerHeavy = [...INTEGRATION_TIMER_HEAVY_FILES].filter(path => !all.includes(path));
   const fastShardParity = verifyShardParity(fast, 3);
-  const integrationShardParity = verifyShardParity(integration, 3);
+  const integrationShardParity = verifyShardParity(integration, 3, selectBalancedShardFiles);
   console.log(`all test files: ${all.length}`);
   console.log(`fast lane: ${fast.length} (3-shard parity: ${fastShardParity.ok}, sizes=${fastShardParity.sizes.join(',')})`);
   console.log(`integration lane: ${integration.length} (3-shard parity: ${integrationShardParity.ok}, sizes=${integrationShardParity.sizes.join(',')})`);
