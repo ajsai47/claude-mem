@@ -1,17 +1,16 @@
-import { afterEach, describe, expect, it, spyOn } from 'bun:test';
+import { describe, expect, it, spyOn } from 'bun:test';
 import { SessionStore } from '../../../src/services/sqlite/SessionStore.js';
+import { ModeManager } from '../../../src/services/domain/ModeManager.js';
 import { SessionManager } from '../../../src/services/worker/SessionManager.js';
 import { processAgentResponse } from '../../../src/services/worker/agents/ResponseProcessor.js';
 import { SettingsDefaultsManager } from '../../../src/shared/SettingsDefaultsManager.js';
 import { parseAgentXml } from '../../../src/sdk/parser.js';
 import type { DatabaseManager } from '../../../src/services/worker/DatabaseManager.js';
 
-const settingsSpy = spyOn(SettingsDefaultsManager, 'loadFromFile');
-afterEach(() => settingsSpy.mockRestore());
-
 describe('notes-only summary replies', () => {
   it('stores the notes and confirms the real queued summary', async () => {
-    settingsSpy.mockImplementation(() => ({
+    ModeManager.getInstance().loadMode('code');
+    const settingsSpy = spyOn(SettingsDefaultsManager, 'loadFromFile').mockImplementation(() => ({
       ...SettingsDefaultsManager.getAllDefaults(),
       CLAUDE_MEM_FOLDER_CLAUDEMD_ENABLED: 'false',
     }));
@@ -39,6 +38,7 @@ describe('notes-only summary replies', () => {
       expect(store.getSummaryForSession('notes-memory')?.notes).toBe('Migration requires a backup & review.');
       expect(manager.getTotalQueueDepth()).toBe(0);
     } finally {
+      settingsSpy.mockRestore();
       session.abortController.abort();
       await messages.return(undefined);
       manager.removeSessionImmediate(sid);
