@@ -340,8 +340,13 @@ test('a separate SQLite commit wakes cloud listeners and materializes a pending 
   sync.wakeExternalWriter(true, true);
   expect(notifications).toBeGreaterThan(before);
   await waitForCommit(() => {
-    try { return JSON.parse(readFileSync(join(f.ledger, 'story.json'), 'utf8')).narrative === story.narrative; }
-    catch { return false; }
+    try {
+      if (JSON.parse(readFileSync(join(f.ledger, 'story.json'), 'utf8')).narrative !== story.narrative) return false;
+      const row = f.store.db.query("SELECT pending_json FROM my_work_file_state WHERE name = 'story.json'").get() as { pending_json: string | null } | null;
+      return row?.pending_json === null;
+    } catch {
+      return false;
+    }
   });
   expect(f.store.db.query("SELECT pending_json FROM my_work_file_state WHERE name = 'story.json'").get()).toEqual({ pending_json: null });
 }, 15_000);
