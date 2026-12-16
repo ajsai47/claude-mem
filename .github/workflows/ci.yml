@@ -162,7 +162,9 @@ jobs:
         run: npm run build
 
       - name: Test (fast lane shard ${{ matrix.shard }}/3)
-        run: bun scripts/test-lanes.ts fast --shard=${{ matrix.shard }}/3
+        run: |
+          mkdir -p .scratch
+          bun scripts/test-lanes.ts fast --shard=${{ matrix.shard }}/3
 
   test-integration:
     name: test (integration lane ${{ matrix.shard }}/3)
