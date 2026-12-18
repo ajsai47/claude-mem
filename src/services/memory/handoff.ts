@@ -2,6 +2,7 @@
 // Read-time projection of already authorized observations. No secondary store:
 // forgetting, project scoping and branch filtering stay with the caller.
 import { focusProject, label } from './scope.js';
+import { namedChains } from './revision.js';
 import { epochMs } from '../../shared/epoch-ms.js';
 import { stripMemoryTags } from '../../utils/tag-stripping.js';
 
@@ -45,7 +46,7 @@ const blocked =
 const transition =
   /\b(?:switched|migrated|changed|moved|updated|switch|transitioned|upgraded)\s+(?:the\s+)?([\w ./_-]{2,90}?)\s+from\s+([`"'\w./:-]{1,70})\s+to\s+([`"'\w./:-]{1,70})/i;
 const intransitive =
-  /(?:^|\b(?:and|the))\s*([\w ./_-]{2,80}?)\s+(?:switched|changed|moved|migrated)\s+from\s+([\w./:-]+)\s+to\s+([\w./:-]+)/i;
+  /(?:^|\b(?:and|the))\s*([\w ./_-]{2,80}?)\s+(?:switched|changed|moved|migrated|transitioned|shifted|advanced|upgraded|went|rotated|progressed|updated)\s+from\s+([\w./:-]+)\s+to\s+([\w./:-]+)/i;
 const noun =
   /\b(?:a|the)\s+([\w ./_-]{2,75}?)\s+(?:switch|change|migration)\s+from\s+([\w./:-]+)\s+to\s+([\w./:-]+)/i;
 const passive =
@@ -103,13 +104,26 @@ function recovery(parts: string[], row: Evidence): Recovery | undefined {
 
 // Normalize explicit replacement statements to [statement, subject, from, to].
 // Remove only a recognized leading label, never the subject from the stored row.
-function replacement(sentence: string, row: Evidence): string[] | undefined {
+function replacement(sentence: string, row: Evidence, sanitized: string): string[] | undefined {
   const body = label(row)
     ? sentence.replace(/^(?:project\s+[\w.-]+\s+|\[[\w.-]+\]\s*|[\w.-]+\s*\|\s*)/i, '')
     : sentence;
+  const fields = body.match(
+    /^(?:the )?([\w ./_-]{2,80}?)\s*[:|,]\s*(?:old|prior|previous|from)\s*[:=]?\s+([\w.:-]+)[,;| ]+\s*(?:new|current|to|live)\s*[:=]?\s+([\w.:-]+)[.!]?$/i,
+  );
+  if (fields) return [sentence, fields[1], fields[2], fields[3]];
+  const displacement = body.match(
+    /\b([\w.:-]+)\s+(?:displaced|superseded|replaced|succeeded|took over from)\s+([\w.:-]+)\s+(?:as|for|on|in)\s+(?:the )?([\w /_-]{2,80})[.!]?$/i,
+  );
+  if (displacement) return [sentence, displacement[3], displacement[2], displacement[1]];
+  const arrow = body.match(
+    /^(?:the )?([\w ./_-]{2,80}?)\s*[:=]\s*([\w.:-]+)\s*(?:->|=>|→)\s*([\w.:-]+)[.!]?$/i,
+  );
+  if (arrow && /\b(?:applied|approved|shipped|deployed|completed|live)\b/i.test(sanitized))
+    return [sentence, arrow[1], arrow[2], arrow[3]];
   const reverse =
     body.match(
-      /^(?:the |our )?([\w ./_-]{2,80}?)\s+(?:now uses|now runs|is now using|uses)\s+([\w.:-]+)\s+(?:instead of|in place of|replacing)\s+([\w.:-]+)/i,
+      /^(?:the |our )?([\w ./_-]{2,80}?)\s+(?:now uses|now runs|is now using|now serves|now points to|is now|uses)\s+([\w.:-]+)\s+(?:instead of|in place of|replacing|superseding|in lieu of)\s+([\w.:-]+)/i,
     ) ?? body.match(/^the new ([\w ./_-]{2,80}?) is ([\w.:-]+),? replacing ([\w.:-]+)/i);
   if (reverse) return [sentence, reverse[1], reverse[3], reverse[2]];
   const adoption = body.match(
@@ -147,7 +161,7 @@ function headerTransition(text: string): string[] | undefined {
 // Stop when evidence is missing rather than crossing a disconnected history.
 export function revisionDepth(query: string): number | undefined {
   const m = query.match(
-    /\b(one|two|three|four|[1-9]\d?)\s+(?:revisions?|versions?|changes?|steps?|deployments?)\s+(?:ago|back|earlier)\b/i,
+    /\b(one|two|three|four|[1-9]\d?)\s+(?:revisions?|versions?|changes?|steps?|deployments?|updates?|releases?|rollouts?|transitions?)\s+(?:ago|back|earlier)\b/i,
   );
   if (!m) return;
   const named = ['one', 'two', 'three', 'four'].indexOf(m[1].toLowerCase());
@@ -188,11 +202,11 @@ export function projectHistory(rows: readonly Evidence[]) {
     for (const sentence of header ? [text] : parts) {
       const m =
         header ??
-        replacement(sentence, row) ??
+        replacement(sentence, row, text) ??
         passive.exec(sentence.replace(/^(?:project\s+[\w.-]+\s+|\[[\w.-]+\]\s*|[\w.-]+\s*\|\s*)/i, '')) ??
         transition.exec(sentence) ??
         noun.exec(sentence) ??
-        intransitive.exec(sentence.replace(/^(?:project\s+)?[\w.-]+\s*\|\s*/i, ''));
+        intransitive.exec(sentence.replace(/^(?:project\s+[\w.-]+\s+|\[[\w.-]+\]\s*|[\w.-]+\s*\|\s*)/i, ''));
       if (
         !m ||
         fail.test(sentence) ||
@@ -214,6 +228,15 @@ export function projectHistory(rows: readonly Evidence[]) {
           /\b(?:change|ticket|audit|issue|decision|adr|pr|approval|release|migration|deployed|under)\s+#?([a-z]{0,12}[-_]?\d[\w-]*)\b/gi,
         ),
       ].map((m) => m[1]);
+      const identifiers = [...new Set(text.match(/\b[A-Z][A-Z0-9]{1,11}-\d{2,}\b/g) ?? [])].filter(
+        (id) => id.toLowerCase() !== label(row) && id !== previous && id !== next,
+      );
+      if (
+        !refs.length &&
+        identifiers.length === 1 &&
+        /\b(?:applied|complete|approved|shipped|went through|deployed|issued|merged)\b/i.test(text)
+      )
+        refs.push(identifiers[0]);
       const headerRef = text.match(/\|\s*([A-Z]+-\d+)\s+(?:complete|approved|shipped)\b/i)?.[1];
       if (headerRef) refs.push(headerRef);
       const reference = new Set(refs).size === 1 ? refs[0] : undefined;
@@ -285,7 +308,7 @@ export function handoff(rows: readonly Evidence[], query = '', budget = 1400): s
   const past = /\b(previous|prior|before|original|history|earlier|ago|back|predecessor)\b/i.test(query);
   const repair = /\b(failure|retry|recover|fix|remedy|resolve|failed)\b/i.test(query);
   const depth = revisionDepth(query);
-  const named = history.chains.filter(([head]) => query.toLowerCase().includes(head.subject));
+  const named = namedChains(history.chains, query);
   const possible = named.length ? named : history.chains;
   if (depth && depth > 1 && possible.length !== 1) return [];
   const selected =

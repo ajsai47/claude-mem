@@ -64,3 +64,41 @@ test('a three-result window retains the head and intermediate evidence for a thi
   expect(top.map((row) => row.id)).toEqual([2, 3, 6]);
   expect(JSON.parse(decisionContext(top, query)!).recorded).toBe('green');
 });
+
+test('a repeated value is a new event and must not collapse earlier revisions', () => {
+  const events = [
+    note(11, 'The storage tier transitioned from A to B.'),
+    note(12, 'C displaced B as the storage tier.'),
+    note(13, 'D replaced C for the storage tier.'),
+    note(14, 'The storage tier shifted from D to B.'),
+    note(15, 'Changed the storage tier backup from B to E.'),
+  ];
+  const result = decisionContext(events.reverse(), 'acme-1 storage tier three updates ago');
+  expect(JSON.parse(result!)).toMatchObject({ recorded: 'B', sources: [14, 13, 12] });
+  expect(JSON.parse(decisionContext(events, 'acme-1 current storage tier backup')!)).toMatchObject({
+    recorded: 'E',
+    sources: [15],
+  });
+  expect(JSON.parse(decisionContext(events, 'acme-1 current storage tier')!)).toMatchObject({
+    recorded: 'B',
+    sources: [14],
+  });
+});
+test('unknown newer wording prevents stale confidence, including between otherwise continuous updates', () => {
+  const update = note(9, 'The cache is under different management with silver now.');
+  expect(decisionContext([...rows, update], 'acme-1 current cache')).toBeUndefined();
+  const last = note(10, 'Changed cache from purple to silver.');
+  expect(decisionContext([...rows, update, last], 'acme-1 cache two changes ago')).toBeUndefined();
+  expect(JSON.parse(decisionContext([...rows, update, last], 'acme-1 current cache')!).recorded).toBe(
+    'silver',
+  );
+});
+test('explicit fields and applied arrows preserve direction without promoting a proposal', () => {
+  const events = [
+    note(1, 'Storage: old A, new B.'),
+    note(2, 'Applied. Storage: B → C.'),
+    note(3, 'Rejected. Storage: C → D.'),
+  ];
+  expect(projectHistory(events).chains[0].map((c) => c.value)).toEqual(['C', 'B']);
+  expect(projectHistory([note(4, 'Storage: C → D?')]).changes).toHaveLength(0);
+});

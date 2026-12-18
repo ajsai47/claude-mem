@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { projectHistory, revisionDepth, type Evidence } from './handoff.js';
+import { namedChains, unresolved } from './revision.js';
 import { focusProject, label } from './scope.js';
 
 // Present only the requested field and its evidence path. A small reader
@@ -29,10 +30,8 @@ export function decisionContext(rows: readonly Evidence[], query: string): strin
       .match(/[\p{L}\p{N}_.-]+/gu)
       ?.map((x) => x.replace(/\.$/, '')) ?? [];
   if (owner && !words.includes(owner)) return;
-  const normalized = ' ' + words.join(' ') + ' ';
-  const matches = projectHistory(local).chains.filter(([head]) =>
-    normalized.includes(' ' + head.subject + ' '),
-  );
+  const { chains, changes } = projectHistory(local);
+  const matches = namedChains(chains, query);
   if (matches.length !== 1) return;
   const chain = matches[0];
   const reference = /\b(?:ticket|reference|issue|approval|change id|adr)\b/i.test(query);
@@ -40,20 +39,22 @@ export function decisionContext(rows: readonly Evidence[], query: string): strin
   if (reference && reason) return;
   if (/\b(?:and|versus|vs)\b/i.test(query) && /\b(?:previous|prior|earlier|before)\b/i.test(query)) return;
   const depth = revisionDepth(query);
-  const previous = /\b(?:prior|previous|before|predecessor|formerly)\b/i.test(query);
+  const previous = /\b(?:prior|previous|before|predecessor|formerly|preceding|preceded)\b/i.test(query);
   if (!depth && /\b(?:ago|back|earlier|original|initial|first|since|history)\b/i.test(query)) return;
   if (
     !depth &&
     !previous &&
     !reference &&
     !reason &&
-    !/\b(?:current|currently|live|in use|in effect|active|latest|now|today)\b/i.test(query)
+    !/\b(?:current|currently|live|in use|in effect|active|latest|now|today|presently|most recent|deployed)\b/i.test(
+      query,
+    )
   )
     return;
   const steps = depth ?? Number(previous);
   const index = reference || reason ? steps : Math.max(0, steps - 1);
   const event = chain[index];
-  if (!event) return;
+  if (!event || unresolved(local, chain, event.time, changes).length) return;
   const field = reference ? 'reference' : reason ? 'reason' : steps ? 'previous' : 'value';
   const result = event[field];
   if (!result) return;
