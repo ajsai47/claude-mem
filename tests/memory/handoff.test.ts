@@ -77,3 +77,24 @@ test('questions, negated switches and multiple candidate remedies are not eviden
     expect(h.recoveries.some((x) => x.action === 'unsafe')).toBeFalse();
   }
 });
+
+test('current-state queries never promote unrelated changes above a relevant match', () => {
+  const local = row(8, 'Orchid uses Atlas for storage.');
+  const foreign = row(9, 'Changed storage from green to blue.', 'two');
+  for (const query of ['current storage for Orchid', 'storage for Orchid now', 'storage']) {
+    expect(adaptiveRank(query, [local, foreign], [local, foreign])).toEqual([local, foreign]);
+  }
+});
+test('prior queries keep accepted evidence and retain rejected proposals for explicit review', () => {
+  const list = [no, next, first];
+  expect(adaptiveRank('previous cache', list, list)).toEqual([next, first, no]);
+  expect(adaptiveRank('previous rejected cache change', list, list)).toEqual(list);
+  expect(adaptiveRank("prior proposal", list, list)).toEqual(list);
+});
+test('history reranking stays inside the leading candidate window and preserves ties', () => {
+  const list = [no, ...Array.from({ length: 12 }, (_, i) => row(i + 12, 'Background'))];
+  const hits = adaptiveRank('prior state', list, list);
+  expect(hits.slice(10)).toEqual(list.slice(10));
+  expect(hits[9]).toEqual(no);
+  expect(new Set(hits)).toEqual(new Set(list));
+});
