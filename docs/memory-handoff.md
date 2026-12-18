@@ -46,3 +46,25 @@ the live configuration and any command before acting.
   about proposals or rejections keep normal relevance order. This heuristic
   can also demote a record containing both accepted and rejected decisions.
   Explicit date order and other document types retain their existing behavior.
+
+## Following several changes
+
+Ask "Which cache did we use two revisions ago?" and read the `previous`
+value in the returned change. The source identifies the transition that
+replaced that value. Follow `supersedes` toward earlier observations. An
+explicit depth greater than one requires a single continuous matching
+history. Missing links, equal timestamps, or multiple plausible heads may
+leave the question unanswered. A general history query can still return
+the separate observations. Chains reflect the observations in the selected
+window, and cannot establish whether an omitted change took place.
+
+If one authorized project contains logs for several components, consistent
+leading labels such as `[east-api]`, `Project east-api` or `east-api |`
+can disambiguate changes. The adaptive ranker first looks for an exact
+project name, then a repeated leading label mentioned in the question. It
+moves these candidates ahead of other results before ordering up to ten
+local records by decision history. The worker can still return other
+authorized hits when the focused group is small. The handoff abstains on
+unresolved mixed project labels. Leading words can be ambiguous, including
+uppercase acronyms. Keep independent projects in separate worker scopes.
+Text labels only affect relevance within existing permissions.

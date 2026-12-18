@@ -146,3 +146,34 @@ is executed, so use a trusted source only.
 For a direct check of both state answers count a project only when the
 current and prior answers are both correct. This is stricter than averaging
 the two. Check each set separately before pooling across the two generators.
+
+## Multi-step chains and project isolation
+
+Use the previous instructions with a baseline checkout of 7119207, the
+policy immediately before the chain changes. Use three fresh directories
+with zep-search in each. Run the original and revisions generators with
+their original seeds, then the third generator in its own directory.
+
+```bash
+python "$root/chains.py" 15934174747725381726 > frozen.txt
+bash "$root/lane.sh"
+bash "$root/generate.sh" "$MODEL"
+python "$root/paired.py"
+python "$root/isolation.py"
+```
+
+Run isolation.py after grading each of the three sets. It validates the
+owner of the target source against the question, then counts questions with
+a different owner among the first three records and checks how many projects
+got all state questions right. This is a relevance diagnostic within an
+authorized shared pool. It does not test tenant authentication or ACLs.
+The old and new sets have one or two accepted changes. The third has 30
+pairs of sibling names, a common starting value, three applied changes, a
+rejected proposal, failed and successful repairs, and a documentation event
+per project. The earlier question asks for the value two revisions back
+instead of a reason code. Some changes use prose outside the parser's
+coverage. Same-prompt reuse and grading remain unchanged.
+
+For the third set, use the isolation.json intervals for answer comparisons.
+They bootstrap 30 entire sibling pairs instead of the 60 individual
+projects used by paired.py. Report the two development sets separately.
