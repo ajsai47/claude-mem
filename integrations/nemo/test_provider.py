@@ -91,3 +91,25 @@ def test_example_config():
     assert isinstance(config.memory["history"], provider.ClaudeMemConfig)
     assert isinstance(config.functions["save_note"], AddToolConfig)
     assert isinstance(config.functions["find_note"], GetToolConfig)
+
+
+def test_decision_context_with_scoped_history(tmp_path):
+    import json
+
+    async def run():
+        config = provider.ClaudeMemConfig(project="demo", data_dir=tmp_path, decision_context=True)
+        c = provider.ClaudeMem(config)
+        for body in ["Changed the cache from red to green.",
+                     "Adopted blue for the cache, retiring green.",
+                     "The cache now uses purple instead of blue."]:
+            await c.add_items([MemoryItem(user_id="a", memory=body)])
+        query = "What cache did we use two revisions ago?"
+        result = await provider.ClaudeMem(config).search(query, user_id="a")
+        assert len(result) == 1 and "decision-context" in result[0].tags
+        fact = json.loads(result[0].memory)
+        assert fact["recorded"] == "green" and len(fact["sources"]) == 2
+        assert not await c.search(query, user_id="b")
+        assert not await client(tmp_path, "other").search(query, user_id="a")
+        await c.remove_items(user_id="a")
+        assert not await c.search(query, user_id="a")
+    asyncio.run(run())

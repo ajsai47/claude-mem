@@ -15,6 +15,7 @@ from nat.memory.models import MemoryItem
 class ClaudeMemConfig(MemoryBaseConfig, name="claude_mem"):
     data_dir: Path = Path.home() / ".claude-mem-nat"
     project: str
+    decision_context: bool = False
 
 
 def required(value, field):
@@ -27,6 +28,7 @@ class ClaudeMem(MemoryEditor):
     def __init__(self, config: ClaudeMemConfig):
         self.root = config.data_dir.expanduser().resolve()
         self.project = required(config.project, "project")
+        self.decision_context = config.decision_context
         self.bun = shutil.which("bun")
         self.bridge = Path(__file__).with_name("bridge.js").resolve()
         if not self.bun or not self.bridge.is_file():
@@ -77,7 +79,8 @@ class ClaudeMem(MemoryEditor):
         if type(top_k) is not int or not 1 <= top_k <= 100:
             raise ValueError("top_k must be between 1 and 100")
         rows = await asyncio.to_thread(self._run, user_id, "search",
-                                       query=required(query, "query"), limit=top_k)
+                                       query=required(query, "query"), limit=top_k,
+                                       decisionContext=self.decision_context)
         return [MemoryItem(user_id=user_id, **row) for row in rows]
 
     async def remove_items(self, *, user_id: str) -> None:

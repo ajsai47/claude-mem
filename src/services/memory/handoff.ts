@@ -101,6 +101,29 @@ function recovery(parts: string[], row: Evidence): Recovery | undefined {
   }
 }
 
+// Normalize explicit replacement statements to [statement, subject, from, to].
+// Remove only a recognized leading label, never the subject from the stored row.
+function replacement(sentence: string, row: Evidence): string[] | undefined {
+  const body = label(row)
+    ? sentence.replace(/^(?:project\s+[\w.-]+\s+|\[[\w.-]+\]\s*|[\w.-]+\s*\|\s*)/i, '')
+    : sentence;
+  const reverse =
+    body.match(
+      /^(?:the |our )?([\w ./_-]{2,80}?)\s+(?:now uses|now runs|is now using|uses)\s+([\w.:-]+)\s+(?:instead of|in place of|replacing)\s+([\w.:-]+)/i,
+    ) ?? body.match(/^the new ([\w ./_-]{2,80}?) is ([\w.:-]+),? replacing ([\w.:-]+)/i);
+  if (reverse) return [sentence, reverse[1], reverse[3], reverse[2]];
+  const adoption = body.match(
+    /\b(?:adopted|selected|deployed) ([\w.:-]+) for (?:the )?([\w ./_-]{2,80}?),? (?:retiring|replacing|instead of) ([\w.:-]+)/i,
+  );
+  if (adoption) return [sentence, adoption[2], adoption[3], adoption[1]];
+  const retirement = body.match(
+    /\bretired ([\w.:-]+) and (?:selected|adopted) ([\w.:-]+) for (?:the )?([\w /_-]{2,80})/i,
+  );
+  if (retirement) return [sentence, retirement[3], retirement[1], retirement[2]];
+  const swap = body.match(/\breplaced ([\w.:-]+) with ([\w.:-]+) (?:as|for) (?:the )?([\w /_-]{2,80})/i);
+  if (swap) return [sentence, swap[3], swap[1], swap[2]];
+}
+
 // Some logs carry the subject in the header and the transition in the body.
 function headerTransition(text: string): string[] | undefined {
   const header = text.match(/^(?:project\s+)?[\w.-]+\s*\|\s*([\w ./_-]{2,80}?)\s*\|\s*(.+)$/i);
@@ -154,12 +177,19 @@ export function projectHistory(rows: readonly Evidence[]) {
     const text = parts.join(' ');
     const fix = recovery(parts, row);
     if (fix) recoveries.push(fix);
-    if (blocked.test(text)) continue;
+    if (
+      blocked.test(text) ||
+      /\b(?:considered|considering|speculative|simulated|hypothetically|may have|denied|not yet)\b/i.test(
+        text,
+      )
+    )
+      continue;
     const header = headerTransition(text);
     for (const sentence of header ? [text] : parts) {
       const m =
         header ??
-        passive.exec(sentence) ??
+        replacement(sentence, row) ??
+        passive.exec(sentence.replace(/^(?:project\s+[\w.-]+\s+|\[[\w.-]+\]\s*|[\w.-]+\s*\|\s*)/i, '')) ??
         transition.exec(sentence) ??
         noun.exec(sentence) ??
         intransitive.exec(sentence.replace(/^(?:project\s+)?[\w.-]+\s*\|\s*/i, ''));
@@ -176,14 +206,16 @@ export function projectHistory(rows: readonly Evidence[]) {
       const previous = value(m[2]),
         next = value(m[3]);
       if (!subject || !previous || !next || previous === next) continue;
-      const reason = sentence.match(
-        /\b(?:because of|due to|because|to address|to avoid|reason code|driver)\s+([^,.;]{2,150})/i,
+      const reason = text.match(
+        /\b(?:because of|due to|because|to address|to avoid|reason code|reason:|rationale:|driver)\s+([^,.;]{2,150})/i,
       )?.[1];
       const refs = [
         ...text.matchAll(
-          /\b(?:change|ticket|audit|issue|decision|adr|pr)\s+#?([a-z]{0,12}[-_]?\d[\w-]*)\b/gi,
+          /\b(?:change|ticket|audit|issue|decision|adr|pr|approval|release|migration|deployed|under)\s+#?([a-z]{0,12}[-_]?\d[\w-]*)\b/gi,
         ),
       ].map((m) => m[1]);
+      const headerRef = text.match(/\|\s*([A-Z]+-\d+)\s+(?:complete|approved|shipped)\b/i)?.[1];
+      if (headerRef) refs.push(headerRef);
       const reference = new Set(refs).size === 1 ? refs[0] : undefined;
       const key = JSON.stringify([row.project, label(row), subject]);
       const change: Change = {

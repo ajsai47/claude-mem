@@ -29,7 +29,10 @@ export function adaptiveRank<T extends Hit>(
   // pagination, and never let demotion promote a different project above local hits.
   const window = (focus.length ? focus : ordered).slice(0, 10);
   const { chains } = projectHistory(window);
-  const target = (revisionDepth(question) ?? 1) - 1;
+  const depthRequested = revisionDepth(question) ?? 1;
+  // A relative position needs the complete path from the latest change.
+  // For longer paths retain a window around the requested transition.
+  const target = depthRequested - 1;
   const priority = new Map<number, number>();
   for (const chain of chains) {
     if (chain.length < 2) continue;
@@ -40,7 +43,11 @@ export function adaptiveRank<T extends Hit>(
       // available below the rest of the evidence for current-state queries.
       priority.set(
         Number(change.source),
-        past ? Math.abs(depth - (target < chain.length ? target : 0)) - chain.length : depth === 0 ? -1 : 2,
+        past
+          ? (depth <= target && target < chain.length ? target - depth : depth) - chain.length
+          : depth === 0
+            ? -1
+            : 2,
       );
     });
   }
