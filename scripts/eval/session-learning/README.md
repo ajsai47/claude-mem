@@ -80,3 +80,9 @@ This is one configuration of each system. No hosted Mem0, Zep or GPU runs.
   investigation. Before making comparative claims, freeze the approach,
   use unseen scenarios, vary event order and wording, repeat across seeds,
   match token budgets and measure actual task outcomes.
+
+The decision handoff arm reads the core evidence projection from captured
+observations. It can abstain when capture omits a transition or successful
+procedure. See [paired benchmarks](retrieval/README.md) for the larger
+retrieval and Nemotron comparison and [the worker tool](../../../docs/memory-handoff.md)
+for usage and limits.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { handoff } from '../../../src/services/memory/handoff';
 import { ground, instruction, type RecordRef } from './handoff';
 import { checkPlan } from './gate';
 import { Database } from 'bun:sqlite';
@@ -98,6 +99,7 @@ for (const s of scenarios) {
           search: hits.sort((a, b) => a.id - b.id).map(format),
           timeline: window.map((item) => format(item.data as (typeof all)[number])),
           captured: all.map(format),
+          handoff: handoff(all, q.ask),
         };
     for (const [arm, records] of Object.entries(arms)) {
       const result = await ask(project, q.ask, records);

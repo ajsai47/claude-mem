@@ -16,7 +16,7 @@ arms = list(dict.fromkeys(row["arm"] for row in rows))
 projects = list(dict.fromkeys(row["project"] for row in rows))
 tasks = list(dict.fromkeys(row["task"] for row in rows))
 assert len(captures) == 20 and len(projects) == 4 and len(tasks) == 7
-assert len(arms) in (7, 11)
+assert len(arms) in (7, 8, 11, 12)
 assert (
     len({(r["arm"], r["project"], r["task"]) for r in rows})
     == len(rows)
@@ -31,6 +31,7 @@ labels = {
     "raw": "Full raw history",
     "search": "CMEM search · 3",
     "timeline": "CMEM timeline · 3",
+    "handoff": "CMEM decision handoff",
     "captured": "CMEM all observations",
     "compact": "CMEM + evidence quotes",
     "compactRaw": "Raw + evidence quotes",
