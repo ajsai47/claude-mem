@@ -80,7 +80,7 @@ For issues, skip the maintainer-authored ones: the `[plan-NN]` masters and the M
 
 On a first run, that is all of them.
 
-**Test baseline.** Take it once per run, before landing anything. Use a clean `origin/main` worktree and the same Bun as CI (`bun-version: latest`), because an older local Bun can fail subprocess tests that CI passes. If local Bun is behind, run every suite in the run (baseline, per-PR and gate) as `npx -y bun@<latest> scripts/test-lanes.ts fast`. `npm view bun version` gives the latest version. Run only the fast lane locally: the integration lane (all 70 real-Chrome browser tests, tree-sitter builds, end-to-end installs) runs in CI on every PR, and every merge already waits for CI. Outside CI the browser tests skip themselves unless `CLAUDE_MEM_BROWSER_TESTS=1` is set, so even a stray `bun test tests` never opens the owner's Chrome; never set it during a sweep.
+**Test baseline.** Take it once per run, before landing anything. Use a clean `origin/main` worktree and the same Bun as CI (`bun-version: 1.4.4` in `.github/workflows/ci.yml`; re-check the file in case the pin moves). A local Bun on a different version can fail subprocess tests that CI passes, or pass tests CI fails. If local Bun differs, run every suite in the run (baseline, per-PR and gate) as `npx -y bun@1.4.4 scripts/test-lanes.ts fast`. Run only the fast lane locally: the integration lane (all 70 real-Chrome browser tests, tree-sitter builds, end-to-end installs) runs in CI on every PR, and every merge already waits for CI. Outside CI the browser tests skip themselves unless `CLAUDE_MEM_BROWSER_TESTS=1` is set, so even a stray `bun test tests` never opens the owner's Chrome; never set it during a sweep.
 
 ```bash
 bun install && npm run build
@@ -144,7 +144,7 @@ claude-mem is open source. cmem.ai is the hosted service: cloud sync, plus the i
 1. Changes the installer's provider screen or defaults, exempts a provider from sign-in, or changes the cmem.ai sign-in, trial or activation steps (`src/npx-cli/commands/install.ts`, `src/npx-cli/cmem-memory-credentials.ts`, `src/npx-cli/cmem-pro-costs.ts`).
 2. Lets the cmem.ai memory key reach any host but the gateway, or loosens gateway detection (`src/shared/cmem-gateway.ts`, the `keysForEndpoint` lock).
 3. Routes gateway quota or key failures to another provider before the gateway's own trial-expiry fallback runs (`src/services/worker/provider-dispatch.ts`).
-4. Removes, hides or defaults off a cmem.ai notice or link: installer next steps, the session-start line, the context banner, the viewer header, or renewal notices. Their copy lives in `src/shared/pro-promo.ts`.
+4. Removes, hides or defaults off a cmem.ai notice or link: installer next steps, the session-start line, the context banner, the viewer header, or renewal notices. Their copy lives across `src/shared/pro-promo.ts`, `src/ui/viewer/constants/promo.ts`, `src/shared/sync-health.ts`, `src/shared/cmem-gateway.ts`, and `src/npx-cli/commands/install.ts`.
 5. Adds another sync, backup or remote-memory destination, or a turnkey hosted port of the server runtime.
 6. Changes cloud-sync semantics: data loss, a weaker ack contract, or sync without entitlement (`src/services/sync/`, `services/sync-api/`).
 7. Adds a new default-on path that spends model tokens, such as extra observer calls, backfills or new ingestion. The same feature as an opt-in that defaults off is fine.
@@ -188,13 +188,13 @@ git merge --no-edit origin/main                                   # a merge comm
 ```
 
 **Generated bundles never land from a PR**; they're rebuilt at release. The generated set is what `scripts/build-hooks.js` and `scripts/build-viewer.js` write. If the list below looks stale, re-read those two scripts:
-- `plugin/scripts/{worker-service,hook-service,server-service,mcp-server,context-generator,context-read-worker,work-view-read-worker,transcript-watcher,claude-mem-launcher,ensure-launcher}.cjs` and their `.map` files;
+- `plugin/scripts/{worker-service,worker-dependencies,hook-service,server-service,mcp-server,context-generator,context-read-worker,work-view-read-worker,transcript-watcher,claude-mem-launcher,ensure-launcher}.cjs` and their `.map` files, plus `plugin/scripts/codex-capture.cjs`;
 - `plugin/sqlite/**`;
 - `plugin/ui/viewer-bundle.js`, `plugin/ui/viewer.html`, `plugin/ui/work-view/**` (the Vite build of `src/ui/my-work`), and the fonts and icons copied into `plugin/ui/`;
 - `plugin/package.json`, `plugin/hooks/hooks-module.js`;
 - `plugin/skills/request-progress/scripts/request-groups.mjs`, `plugin/skills/how-it-works/onboarding-explainer.md` (a copy of `src/services/worker/onboarding-explainer.md`).
 
-If the PR changed any of them, restore them with `git checkout origin/main -- <paths>` (or `git rm` any the PR added) and commit `chore: drop generated bundles (rebuilt at release)`. If the PR edited only a copy (say `plugin/ui/viewer.html`), move the edit to its source under `src/`. Hand-written files under `plugin/` stay: `plugin/scripts/{bun-runner.js,statusline-counts.js,version-check.js,worker-wrapper.cjs,qoder-hook-launcher.cjs}`, hooks, skills, modes and manifests.
+If the PR changed any of them, restore them with `git checkout origin/main -- <paths>` (or `git rm` any the PR added) and commit `chore: drop generated bundles (rebuilt at release)`. If the PR edited only a copy (say `plugin/ui/viewer.html`), move the edit to its source under `src/`. Hand-written files under `plugin/` stay: `plugin/scripts/{bun-runner.js,statusline-counts.js,version-check.js,qoder-hook-launcher.cjs}`, hooks, skills, modes and manifests.
 
 **Apply the verdict.** `MERGE` needs nothing more. For `REWORK` and `TRIM`, follow the gap list (step 4). Our commits use conventional messages and end with the attribution trailers your session specifies.
 
@@ -218,7 +218,7 @@ git push "$remote" "HEAD:$head"    # a bare `git push` is refused: the local nam
 If the push is rejected as non-fast-forward, they pushed meanwhile. Run `git pull --no-rebase "$remote" "$head"`, re-verify and push again. If their new head already does what you did, drop yours.
 
 **CI.**
-- First-time contributors' runs sit in `action_required`. Read the whole diff for anything that executes in CI (workflows, package scripts, postinstall, tests that shell out). Then approve every waiting run for the PR head except `Claude Code`: `CI` and `Windows` always, plus `Media native runtime` and `Native ODS integration` when the PR's paths start them. Look them up by head SHA: `gh run list --branch` misses fork PRs.
+- First-time contributors' runs sit in `action_required`. Read the whole diff for anything that executes in CI (workflows, package scripts, postinstall, tests that shell out). Then approve every waiting run for the PR head except `Claude Code`. Only `CI` runs on every PR. `Windows`, `Media native runtime`, `Native ODS integration`, `iMessage Mac app`, `Codex experience smoke`, `OpenCode live harness smoke` and `Worker log events` start only when the PR's paths match their `pull_request.paths` in `.github/workflows/`, so the query below, not a fixed list, says which ones are waiting. Look them up by head SHA: `gh run list --branch` misses fork PRs.
 
   ```bash
   sha=$(gh pr view <N> --repo thedotmack/claude-mem --json headRefOid --jq .headRefOid)
@@ -301,7 +301,7 @@ Make them warm, specific and short: name the person, and say what changed for us
 2. **Roster.** Add new merged human authors to `$STATE/ROSTER.md`: login, public name (the squash commit's author), PRs and short SHAs. Add co-author-only credits from `Co-authored-by` trailers, then recount the totals. One person can have two git identities; map them to one login.
 3. **Gate.** After the run's last merge, verify in a fresh `origin/main` worktree:
    - typecheck, build, and the fast lane against the baseline;
-   - `git log <run-start>..origin/main --format='%h %an %s' -- 'plugin/scripts/*.cjs' 'plugin/scripts/*.map' plugin/sqlite plugin/ui plugin/package.json plugin/hooks/hooks-module.js plugin/skills/request-progress/scripts/request-groups.mjs plugin/skills/how-it-works/onboarding-explainer.md CHANGELOG.md` lists no contributor PR. A hand-written `.cjs` like `worker-wrapper.cjs` is fine, and so are the owner's own UI builds.
+   - `git log <run-start>..origin/main --format='%h %an %s' -- 'plugin/scripts/*.cjs' 'plugin/scripts/*.map' plugin/sqlite plugin/ui plugin/package.json plugin/hooks/hooks-module.js plugin/skills/request-progress/scripts/request-groups.mjs plugin/skills/how-it-works/onboarding-explainer.md docs/CHANGELOG.md` lists no contributor PR. A hand-written `.cjs` like `qoder-hook-launcher.cjs` is fine, and so are the owner's own UI builds.
    - `git log <run-start>..origin/main --format='%an' | sort | uniq -c` shows contributors, not only the maintainer.
 
    Fix any regression forward in our own PR, test-first.
@@ -337,7 +337,7 @@ Make them warm, specific and short: name the person, and say what changed for us
 - Land a contributor's onboarding change the owner hasn't approved, whatever it is labelled (the silo). An IDE adapter adding only its own host is fine.
 - Kill processes or delete branches or worktrees by pattern. Stop only a PID you started, and delete only branches and worktrees you created, by exact name. Broad `pkill` and `branch -D` globs hit other executors and the owner's own worker five times.
 - Override the squash author or body: no `--admin`, `--body` or `--author-email`.
-- Commit generated bundles or `CHANGELOG.md` from a PR. Bump the version or publish only through the release skill (step 3).
+- Commit generated bundles or `docs/CHANGELOG.md` from a PR. Bump the version or publish only through the release skill (step 3).
 - Ask the owner a question or hand them a decision. Decide, do it, and report it.
 - Merge a band-aid without a written post-plan.
 - Approve CI for a diff you haven't read.
