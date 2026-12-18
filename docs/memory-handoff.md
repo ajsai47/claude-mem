@@ -38,8 +38,11 @@ the live configuration and any command before acting.
   720 characters, subject to the overall context budget. With zero full
   observations use the explicit tool.
 * Adaptive ranking is experimental and off by default. To test it start the
-  worker with `CLAUDE_MEM_ADAPTIVE_RANKING=true`. Relevance search for
-  observations then weights semantic and keyword ranks
-  by question wording, favor reported recoveries for repair queries and
-  downrank superseded observations for current-state queries. Explicit date
-  order and other document types retain their existing behavior.
+  worker with `CLAUDE_MEM_ADAPTIVE_RANKING=true`. Observation search starts
+  with reciprocal rank fusion. For current-state queries, a superseded
+  observation moves behind other top-ten candidates only when an explicit
+  chain links it to a newer record. For previous-state queries, records
+  mentioning rejected alternatives move back within the top ten. Questions
+  about proposals or rejections keep normal relevance order. This heuristic
+  can also demote a record containing both accepted and rejected decisions.
+  Explicit date order and other document types retain their existing behavior.

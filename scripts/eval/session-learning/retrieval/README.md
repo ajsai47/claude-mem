@@ -105,3 +105,44 @@ for policy in false true; do
   done
 done
 ```
+
+## Reproduce the scoped state comparison
+
+The first set is now development data. Keep the original seed and run the
+same commands again with the following environment set before any lanes.
+Use a separate checkout of 75a363a as the old adaptive comparator.
+
+```bash
+# Before the cd into the first working directory, after setting base and root
+export CMEM_BASELINE_DIR="$base/previous"
+git -C "$root" worktree add --detach "$CMEM_BASELINE_DIR" 75a363a
+ln -s "$(git -C "$root" rev-parse --show-toplevel)/node_modules" "$CMEM_BASELINE_DIR/node_modules"
+```
+
+For the second 300 questions, after generating the original and public results
+
+```bash
+mkdir "$base/revisions"
+cd "$base/revisions"
+cp ../zep-search .
+python "$root/revisions.py" 14769167994585139787 > frozen.txt
+bash "$root/lane.sh"
+bash "$root/generate.sh" "$MODEL"
+python "$root/paired.py"
+```
+
+The second generator has two accepted changes, a rejected proposal on
+either side of the second change, an unsuccessful attempt, a recovery and
+an unrelated event. Each of 60 new projects contributes five questions.
+The gold source for the immediate predecessor is the second change.
+Other sources can also contain that value. All records in the synthetic
+benchmark share one namespace. Chronological sorting uses insertion order.
+The same prompts, code-only answer scoring, budgets and comparator settings
+apply to both sets. The added previous.json arm gives the old adaptive
+policy the same candidate lists as the new one. The original ranker uses
+the name rrf, the revised experiment uses cmem. A second checkout's code
+is executed, so use a trusted source only.
+
+For a direct check of both state answers count a project only when the
+current and prior answers are both correct. This is stricter than averaging
+the two. Check each set separately before pooling across the two generators.
