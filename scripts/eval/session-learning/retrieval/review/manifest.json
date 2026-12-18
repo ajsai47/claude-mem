@@ -1,0 +1,63 @@
+[
+  {
+    "generator": "new_cases.py",
+    "seed": "11170440788798565253",
+    "file": "new_cases.jsonl",
+    "sha256": "59fcc8c35ae5b4860750b14a3acffd35ff41601dbfc94df5cd56b448a9243b4d",
+    "hashes": {
+      "documents": "875a0ad02739aa22550fe8513cbf572f7b0628821061baa179209c2918ee5ddd",
+      "questions": "891f0ca389c737d86b560f54df7afe265d211774d0a5fcaf9efb10c3cce0aea9",
+      "labels": "59f6d676a22cf5a091679bc853f8b05d8eba3b4e04b11bfe155a9407da509503",
+      "targets": "0c9374a43b35feecf22d4a59582ce180313a67c45d2a21a89ba74b27edc8d1bc"
+    }
+  },
+  {
+    "generator": "revisions.py",
+    "seed": "14769167994585139787",
+    "file": "revisions.jsonl",
+    "sha256": "daacb8825dd9275011f3be2a6d32565a12dbd3aae19292beb9fb5a4d92a2fdee",
+    "hashes": {
+      "documents": "6293362e5bc427569bae8fbf1116a5396ea62da22e95737b36a0a348da9b78d0",
+      "questions": "dfd6ce6e897ebc8aaa326e445f8993572b3221e4af5cf153bedaef0cfb94c7be",
+      "labels": "290f1bb9760c848f28dd4ce5bef8101a5135834c4df82e048f28b8d7cad3b9a3",
+      "targets": "45080c40c22ae3a86feec214a0c543e2d1b95c2fa3672916da1394f43106a99d"
+    }
+  },
+  {
+    "generator": "chains.py",
+    "seed": "15934174747725381726",
+    "file": "chains.jsonl",
+    "sha256": "84055e0683a1fe81940699ea50c95d14912e8c32e7e3f9ce8c3f87f7a653b475",
+    "hashes": {
+      "documents": "3891ea87999486adb2b2656c34494a4f01adddd0a2315fec655159dc407053ef",
+      "questions": "3101b434efb96a078f37b72f1a934d1524c86078ae3cecbf3d3da8baa7492822",
+      "labels": "0d232ee3642a77f1fc15d32f49a496aad6ab4316848532ae581c8af0e30da85c",
+      "targets": "c386fdde6eb3ab8340e1b474a54d06643fc9927d0789b9ee665b6f3afed9bd86"
+    }
+  },
+  {
+    "generator": "paths.py",
+    "seed": "4365869875696719104",
+    "file": "paths.jsonl",
+    "sha256": "5f8c879750e90a208e78c62bf45dd1cf1a900c887763f37c6b3714b8e043613b",
+    "hashes": {
+      "documents": "ac4a4fb5b88ac6c4d1c53aac117f125d8e8933620420eb7a4c8fd8f968ac9ae4",
+      "questions": "0d2153725cf7bf43d7f6e6c31b75f725e89555f67e503e1ca9fd73bbcc5a76e8",
+      "labels": "b4b762f9604e696c570c3016160f435d66c4027f925f5ecadae4405bb3b842aa",
+      "targets": "40a10a045d5a6565c2c96b0e0b98a3a214c51ff1b83b104e8604b4d32780ce96"
+    }
+  },
+  {
+    "generator": "returns.py",
+    "seed": "13605676745940196307",
+    "file": "returns.jsonl",
+    "sha256": "6e9308ce4425192696c4f388290f8e47addacd7a7f3223c7a9a19c7df0b246c4",
+    "hashes": {
+      "documents": "d5a2c63be9f9841f01422eb7b77ef6df2a8ffd2ae5e0e5771e201209f0c0ee61",
+      "questions": "1ccc1d388b2933eb2951ce885f084fd88678089652676badf1a7581675f85c77",
+      "labels": "c785283ffa138191f600eeb4ba3108587f4826c4d5718e65e710d7bf91ea899b",
+      "targets": "c4edaad46250d6af6597f3aa4ad96bb3b81b83d9f6b6a6f21bb2961c69cb3ff0",
+      "groups": "1296a24de9564cfefc991e9c25d638c669bcaaa9ea36ac6532f60be6d1c09df2"
+    }
+  }
+]
