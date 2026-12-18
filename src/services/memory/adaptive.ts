@@ -1,31 +1,49 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fuseByReciprocalRank } from '../../shared/reciprocal-rank-fusion.js';
-import { projectHistory, type Evidence } from './handoff.js';
+import { projectHistory, revisionDepth, type Evidence } from './handoff.js';
+import { focusProject } from './scope.js';
 
 type Hit = Evidence & { id: number };
-const historical = /\b(?:previous(?:ly)?|prior|before|formerly|superseded|preceding|earlier)\b/i;
-const current = /\b(?:current(?:ly)?|now|latest|today|active|in use|in effect)\b/i;
+const historical =
+  /\b(?:previous(?:ly)?|prior|before|formerly|superseded|preceding|earlier|predecessor|ago|back|history)\b/i;
+const current = /\b(?:current(?:ly)?|now|latest|today|active|in use|in effect|live)\b/i;
 const asksAboutProposal = /\b(?:proposal|proposed|alternative|rejection|decline)\b/i;
 const negative = /\b(?:rejected|declined|cancelled|canceled|unapproved|never applied|not approved)\b/i;
 const text = (row: Hit) => [row.title, row.narrative, row.facts].join(' ').slice(0, 8192);
 
-// Preserve the fused candidate order outside the first page. A generic change
-// verb alone cannot move a record from another subject into the context.
 export function adaptiveRank<T extends Hit>(
   query: string,
   semantic: readonly T[],
   keyword: readonly T[],
 ): T[] {
   const ranked = fuseByReciprocalRank([semantic, keyword]);
-  const past = historical.test(query);
-  if ((!past && !current.test(query)) || negative.test(query) || asksAboutProposal.test(query)) return ranked;
-  const window = ranked.slice(0, 10);
-  const { changes } = projectHistory(window);
-  const stale = new Set(changes.map(c => c.supersedes).filter(id => id !== undefined));
-  if (!past && !stale.size) return ranked;
+  const question = query.slice(0, 1024);
+  const focus = focusProject(ranked, question);
+  const local = new Set(focus);
+  const ordered = focus.length ? [...focus, ...ranked.filter((r) => !local.has(r))] : ranked;
+  const past = historical.test(question);
+  if ((!past && !current.test(question)) || negative.test(question) || asksAboutProposal.test(question))
+    return ordered;
 
-  // Historical questions need the earlier evidence. Rejected alternatives
-  // can crowd it out, so retain them after the other candidates.
-  const penalty = (row: T) => past ? Number(negative.test(text(row))) : Number(stale.has(row.id));
-  return window.sort((a, b) => penalty(a) - penalty(b)).concat(ranked.slice(window.length));
+  // The outer search already applies authorization. Keep every candidate for
+  // pagination, and never let demotion promote a different project above local hits.
+  const window = (focus.length ? focus : ordered).slice(0, 10);
+  const { chains } = projectHistory(window);
+  const target = (revisionDepth(question) ?? 1) - 1;
+  const priority = new Map<number, number>();
+  for (const chain of chains) {
+    if (chain.length < 2) continue;
+    const subject = chain[0].subject;
+    if (!question.toLowerCase().includes(subject) && chains.length > 1) continue;
+    chain.forEach((change, depth) => {
+      // Newest first for historical context. Leave superseded records
+      // available below the rest of the evidence for current-state queries.
+      priority.set(
+        Number(change.source),
+        past ? Math.abs(depth - (target < chain.length ? target : 0)) - chain.length : depth === 0 ? -1 : 2,
+      );
+    });
+  }
+  const penalty = (row: T) => priority.get(row.id) ?? Number(past && negative.test(text(row)));
+  return window.sort((a, b) => penalty(a) - penalty(b)).concat(ordered.slice(window.length));
 }

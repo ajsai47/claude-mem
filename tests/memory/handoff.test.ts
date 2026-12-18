@@ -89,7 +89,7 @@ test('prior queries keep accepted evidence and retain rejected proposals for exp
   const list = [no, next, first];
   expect(adaptiveRank('previous cache', list, list)).toEqual([next, first, no]);
   expect(adaptiveRank('previous rejected cache change', list, list)).toEqual(list);
-  expect(adaptiveRank("prior proposal", list, list)).toEqual(list);
+  expect(adaptiveRank('prior proposal', list, list)).toEqual(list);
 });
 test('history reranking stays inside the leading candidate window and preserves ties', () => {
   const list = [no, ...Array.from({ length: 12 }, (_, i) => row(i + 12, 'Background'))];
@@ -97,4 +97,58 @@ test('history reranking stays inside the leading candidate window and preserves 
   expect(hits.slice(10)).toEqual(list.slice(10));
   expect(hits[9]).toEqual(no);
   expect(new Set(hits)).toEqual(new Set(list));
+});
+
+test('trace a chain across three revisions and a repeated value, independent of insertion order', () => {
+  const a = row(21, 'ALPHA | storage | Replaced one with two.');
+  const b = row(22, 'ALPHA | storage | Running one in place of two.');
+  const c = row(23, 'ALPHA | storage | Previous value one. Live value three.');
+  const other = row(24, 'BRAVO | storage | Replaced three with four.');
+  const input = [other, b, c, a];
+  const h = projectHistory(input);
+  expect(h.chains.map((chain) => chain.map((x) => x.source))).toEqual([[23, 22, 21], [24]]);
+  expect(adaptiveRank('previous storage for ALPHA', input, input)).toEqual([c, b, a, other]);
+  expect(handoff(input, 'ALPHA storage history').join(' ')).not.toContain('four');
+});
+test('do not stitch either side of tied records or skip conflicting revisions', () => {
+  const a = row(11, 'Changed the cache from gamma to blue.');
+  const b = { ...row(12, 'Changed the cache from gamma to red.'), created_at_epoch: a.created_at_epoch };
+  const c = row(13, 'Changed the cache from red to green.');
+  expect(projectHistory([next, a, b, c]).heads).toHaveLength(4);
+  expect(projectHistory([next, row(9, 'Changed the cache from red to yellow.'), a]).heads).toHaveLength(3);
+});
+test('exact project metadata wins over names in prose, and ambiguous handoffs abstain', () => {
+  const other = row(8, 'Orchid changed the cache from gamma to forbidden.', 'orchid-test');
+  const a = row(9, first.narrative, 'orchid');
+  const b = row(10, next.narrative, 'orchid');
+  const list = [other, a, b];
+  expect(adaptiveRank('current cache for orchid', list, list)).toEqual([b, a, other]);
+  expect(handoff(list, 'current cache')).toEqual([]);
+  expect(handoff(list, 'orchid current cache').join(' ')).not.toContain('forbidden');
+  expect(handoff(list, 'orchid-test and orchid')).toEqual([]);
+});
+test('a candidate from another project cannot replace a rejected local item', () => {
+  const list = [
+    row(7, 'ATLAS-1 approved. Changed the cache from slow to fast.'),
+    row(8, 'ATLAS-1 rejected change.'),
+    row(9, 'ATLAS-10 uses red.'),
+  ];
+  expect(adaptiveRank('previous cache for ATLAS-1', list, list)).toEqual(list);
+});
+test('a word from a shared namespace does not override a more specific project label', () => {
+  const a = row(31, '[Oak] Changed the worker pool from cold to warm.', 'pool');
+  const b = row(32, '[Oak] Changed the worker pool from warm to hot.', 'pool');
+  const c = row(33, '[Oak] Changed the worker pool from hot to cool.', 'pool');
+  const d = row(34, '[Oak-1] Changed the worker pool from cool to foreign.', 'pool');
+  const rows = [d, a, c, b];
+  const ask = 'Which worker pool did Oak use two revisions ago?';
+  expect(adaptiveRank(ask, rows, rows)[0]).toBe(b);
+  expect(JSON.parse(handoff(rows, ask)[0]).change).toMatchObject({ source: 32, previous: 'warm' });
+  expect(handoff([a, c, d], ask)).toEqual([]);
+  expect(handoff(rows, 'Oak worker pool four revisions back')).toEqual([]);
+});
+test('do not guess a deep predecessor across disconnected heads or mix embedded labels', () => {
+  const fork = row(6, 'Changed the cache from teal to purple.');
+  expect(handoff([first, next, fork], 'cache two changes back')).toEqual([]);
+  expect(handoff([row(7, '[Orchid] Changed cache from a to b.'), row(8, '[Rose] Changed cache from b to c.')])).toEqual([]);
 });

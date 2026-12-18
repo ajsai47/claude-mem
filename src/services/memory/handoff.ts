@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Read-time projection of already authorized observations. No secondary store:
 // forgetting, project scoping and branch filtering stay with the caller.
+import { focusProject, label } from './scope.js';
 import { epochMs } from '../../shared/epoch-ms.js';
 import { stripMemoryTags } from '../../utils/tag-stripping.js';
 
@@ -100,10 +101,40 @@ function recovery(parts: string[], row: Evidence): Recovery | undefined {
   }
 }
 
+// Some logs carry the subject in the header and the transition in the body.
+function headerTransition(text: string): string[] | undefined {
+  const header = text.match(/^(?:project\s+)?[\w.-]+\s*\|\s*([\w ./_-]{2,80}?)\s*\|\s*(.+)$/i);
+  if (
+    !header ||
+    fail.test(header[3]) ||
+    unsuccessful.test(header[3]) ||
+    /[?]|\b(?:if|unless|may|try|requested)\b/i.test(header[3])
+  )
+    return;
+  const [, subject, body] = header;
+  const direct =
+    body.match(/\breplaced\s+([\w.:-]+)\s+with\s+([\w.:-]+)/i) ??
+    body.match(/\bprevious value\s+([\w.:-]+)\s+live value\s+([\w.:-]+)/i);
+  if (direct) return [body, subject, direct[1], direct[2]];
+  const reverse = body.match(/\brunning\s+([\w.:-]+)\s+in place of\s+([\w.:-]+)/i);
+  if (reverse) return [body, subject, reverse[2], reverse[1]];
+}
+
+// "Two revisions back" refers to the old value in the second-newest change.
+// Stop when evidence is missing rather than crossing a disconnected history.
+export function revisionDepth(query: string): number | undefined {
+  const m = query.match(
+    /\b(one|two|three|four|[1-9]\d?)\s+(?:revisions?|versions?|changes?|steps?|deployments?)\s+(?:ago|back|earlier)\b/i,
+  );
+  if (!m) return;
+  const named = ['one', 'two', 'three', 'four'].indexOf(m[1].toLowerCase());
+  return named < 0 ? Number(m[1]) : named + 1;
+}
+
 export function projectHistory(rows: readonly Evidence[]) {
   const changes: Change[] = [];
   const recoveries: Recovery[] = [];
-  const latest = new Map<string, Change>();
+  const histories = new Map<string, Change[]>();
   const superseded = new Set<Change>();
   const ordered = [...rows].sort(
     (a, b) =>
@@ -124,12 +155,14 @@ export function projectHistory(rows: readonly Evidence[]) {
     const fix = recovery(parts, row);
     if (fix) recoveries.push(fix);
     if (blocked.test(text)) continue;
-    for (const sentence of parts) {
+    const header = headerTransition(text);
+    for (const sentence of header ? [text] : parts) {
       const m =
+        header ??
         passive.exec(sentence) ??
         transition.exec(sentence) ??
         noun.exec(sentence) ??
-        intransitive.exec(sentence);
+        intransitive.exec(sentence.replace(/^(?:project\s+)?[\w.-]+\s*\|\s*/i, ''));
       if (
         !m ||
         fail.test(sentence) ||
@@ -144,7 +177,7 @@ export function projectHistory(rows: readonly Evidence[]) {
         next = value(m[3]);
       if (!subject || !previous || !next || previous === next) continue;
       const reason = sentence.match(
-        /\b(?:because of|due to|because|to address|to avoid)\s+([^,.;]{2,150})/i,
+        /\b(?:because of|due to|because|to address|to avoid|reason code|driver)\s+([^,.;]{2,150})/i,
       )?.[1];
       const refs = [
         ...text.matchAll(
@@ -152,8 +185,7 @@ export function projectHistory(rows: readonly Evidence[]) {
         ),
       ].map((m) => m[1]);
       const reference = new Set(refs).size === 1 ? refs[0] : undefined;
-      const key = JSON.stringify([row.project, subject]);
-      const prior = latest.get(key);
+      const key = JSON.stringify([row.project, label(row), subject]);
       const change: Change = {
         source: row.id,
         time: epochMs(row.created_at_epoch),
@@ -163,33 +195,80 @@ export function projectHistory(rows: readonly Evidence[]) {
         reason,
         reference,
       };
-      if (prior && row.project && prior.value === previous && prior.time < change.time) {
-        change.supersedes = prior.source;
-        superseded.add(prior);
-      }
+      const series = row.project ? (histories.get(key) ?? []) : [];
+      series.push(change);
+      if (row.project) histories.set(key, series);
       changes.push(change);
-      latest.set(key, change);
       break;
     }
   }
-  return { changes, recoveries, heads: changes.filter((c) => !superseded.has(c)) };
+  // Only join adjacent recorded changes. Never pick a winner between
+  // simultaneous edits, jump a gap, or reuse an older value across a fork.
+  for (const series of histories.values()) {
+    for (let i = 1; i < series.length; i++) {
+      const prior = series[i - 1],
+        change = series[i];
+      if (
+        prior.value !== change.previous ||
+        prior.time >= change.time ||
+        series[i - 2]?.time === prior.time ||
+        series[i + 1]?.time === change.time
+      )
+        continue;
+      change.supersedes = prior.source;
+      superseded.add(prior);
+    }
+  }
+  const heads = changes.filter((c) => !superseded.has(c));
+  const bySource = new Map(changes.map((c) => [c.source, c]));
+  const chains = heads.map((head) => {
+    const chain = [head];
+    const seen = new Set([head.source]);
+    let id = head.supersedes;
+    while (id !== undefined && !seen.has(id)) {
+      const previous = bySource.get(id);
+      if (!previous) break;
+      chain.push(previous);
+      seen.add(id);
+      id = previous.supersedes;
+    }
+    return chain;
+  });
+  return { changes, recoveries, heads, chains };
 }
 
 // Bounded, cited data only. A later observation is not proof of a live state.
 export function handoff(rows: readonly Evidence[], query = '', budget = 1400): string[] {
-  const history = projectHistory(rows);
+  const focused = focusProject(rows, query);
+  const scoped = focused.length ? focused : rows;
+  if (new Set(scoped.map((row) => row.project)).size > 1) return [];
+  if (!focused.length && new Set(scoped.map(label).filter(Boolean)).size > 1) return [];
+  const history = projectHistory(scoped);
   const terms = new Set(
     query
       .slice(0, 1024)
       .toLowerCase()
       .match(/[\p{L}\p{N}_-]{3,}/gu) ?? [],
   );
-  const past = /\b(previous|prior|before|original|history|earlier)\b/i.test(query);
+  const past = /\b(previous|prior|before|original|history|earlier|ago|back|predecessor)\b/i.test(query);
   const repair = /\b(failure|retry|recover|fix|remedy|resolve|failed)\b/i.test(query);
-  const selected = past ? history.changes : history.heads;
+  const depth = revisionDepth(query);
+  const named = history.chains.filter(([head]) => query.toLowerCase().includes(head.subject));
+  const possible = named.length ? named : history.chains;
+  if (depth && depth > 1 && possible.length !== 1) return [];
+  const selected =
+    depth && depth > 1
+      ? possible.filter((chain) => chain.length >= depth).map((chain) => chain[depth - 1])
+      : past
+        ? history.changes
+        : history.heads;
   const entries = [
     ...selected.map((c) => ({ time: c.time, fix: false, data: { change: c } })),
-    ...history.recoveries.map((r) => ({ time: r.time, fix: true, data: { recovery: r } })),
+    ...(depth && depth > 1 ? [] : history.recoveries).map((r) => ({
+      time: r.time,
+      fix: true,
+      data: { recovery: r },
+    })),
   ]
     .map((entry) => {
       const line = JSON.stringify(entry.data);
