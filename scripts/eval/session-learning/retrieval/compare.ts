@@ -15,6 +15,9 @@ const baseline = process.env.CMEM_BASELINE_DIR;
 const previous: typeof adaptiveRank | undefined = baseline
   ? (await import(baseline + '/src/services/memory/adaptive.ts')).adaptiveRank
   : undefined;
+const previousContext: typeof decisionContext | undefined = baseline && await Bun.file(baseline + '/src/services/memory/decision-context.ts').exists()
+  ? (await import(baseline + '/src/services/memory/decision-context.ts')).decisionContext
+  : undefined;
 const ids = Object.keys(docs);
 const db = new Database(':memory:');
 db.run('CREATE VIRTUAL TABLE corpus USING fts5(body)');
@@ -33,6 +36,7 @@ const strategies: Record<string, Record<string, string[]>> = {
   decision: {},
 };
 if (previous) strategies.previous = {};
+if (previousContext) strategies.previous_decision = {};
 for (const [id, query] of Object.entries(questions)) {
   const terms = [...new Set(query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])];
   const keyword = (top.all(terms.map((t) => '"' + t + '"').join(' OR ')) as { rowid: number }[]).map(
@@ -50,7 +54,12 @@ for (const [id, query] of Object.entries(questions)) {
     .slice(0, 100)
     .map((x) => x.row);
   if (previous) {
-    strategies.previous[id] = previous(query, semantic, keyword).slice(0, 10).map(x => ids[x.id - 1]);
+    const prior = previous(query, semantic, keyword).slice(0, 10);
+    strategies.previous[id] = prior.map(x => ids[x.id - 1]);
+    if (previousContext) {
+      const field = previousContext(prior.slice(0, 3), query);
+      strategies.previous_decision[id] = field ? [field] : [];
+    }
   }
   const ranked = adaptiveRank(query, semantic, keyword);
   for (const [key, list] of Object.entries({

@@ -11,7 +11,7 @@ def load(name):
 
 
 def owner(body):
-    # The three generators assign a single leading owner to each document.
+    # The generators assign a single leading owner to each document.
     return body.removeprefix("Project ").split()[0].strip("[]")
 
 
@@ -52,21 +52,25 @@ def paired(other, policy="cmem"):
 
 # Validate every projected source against the actual context, after generation.
 ids = list(docs)
-ranks = load("cmem")
-for q, lines in load("decision").items():
-    for line in lines:
-        record = json.loads(line)
-        sources = [ids[i - 1] for i in record["sources"]]
-        assert sources and set(sources) <= set(ranks[q][:3])
-        assert all(owners[k] == expected[q] for k in sources)
-        assert record["recorded"] in docs[sources[-1]]
+for strategy, projection in [("cmem", "decision"), ("previous", "previous_decision")]:
+    if not Path(projection + ".json").exists():
+        continue
+    ranks = load(strategy)
+    for q, lines in load(projection).items():
+        for line in lines:
+            record = json.loads(line)
+            assert all(1 <= i <= len(ids) for i in record["sources"])
+            sources = [ids[i - 1] for i in record["sources"]]
+            assert sources and set(sources) <= set(ranks[q][:3])
+            assert all(owners[k] == expected[q] for k in sources)
+            assert record["recorded"] in docs[sources[-1]]
 report = {}
 for arm, correct in answers.items():
     assert set(correct) == set(gold)
     state = ["current", "prior"] + (["earlier"] if siblings else [])
     complete = sum(all(correct[i + "-" + k] for k in state) for i in projects)
     entry = dict(total=sum(correct.values()), complete=complete, paired=paired(arm), context_pair=paired(arm, "cmem_context"))
-    if arm not in ("cmem_brief", "cmem_context"):
+    if arm not in ("cmem_brief", "cmem_context", "previous_context"):
         ranks = load(arm)
         assert set(ranks) == set(questions)
         wrong = {q: [k for k in ids[:3] if owners[k] != expected[q]] for q, ids in ranks.items()}

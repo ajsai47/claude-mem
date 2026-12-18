@@ -7,6 +7,8 @@ answers = list(map(json.loads, Path("generation.jsonl").read_text().splitlines()
 expected = {"sqlite", "mem0", "zep", "rrf", "cmem", "cmem_brief", "cmem_context"}
 if Path("previous.json").exists():
     expected.add("previous")
+if Path("previous_decision.json").exists():
+    expected.add("previous_context")
 assert {r["arm"] for r in answers} == expected
 assert len(answers) == len({(r["id"], r["arm"]) for r in answers}) == len(targets) * len(expected)
 matrix = {}

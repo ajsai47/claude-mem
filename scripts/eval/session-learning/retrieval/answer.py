@@ -17,6 +17,7 @@ if Path("previous.json").exists():
     ranks["previous"] = read("previous")
 brief = read("brief")
 decision = read("decision")
+previous = read("previous_decision") if Path("previous_decision.json").exists() else None
 port = int(sys.argv[1])
 out = Path("generation.jsonl")
 done = (
@@ -31,6 +32,8 @@ with out.open("a") as f:
         }
         contexts["cmem_brief"] = brief[key] or contexts["cmem"]
         contexts["cmem_context"] = decision[key] or contexts["cmem"]
+        if previous is not None:
+            contexts["previous_context"] = previous[key] or contexts["previous"]
         reuse = {}
         for arm, records in contexts.items():
             if (key, arm) in done:
