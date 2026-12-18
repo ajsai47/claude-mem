@@ -68,3 +68,18 @@ authorized hits when the focused group is small. The handoff abstains on
 unresolved mixed project labels. Leading words can be ambiguous, including
 uppercase acronyms. Keep independent projects in separate worker scopes.
 Text labels only affect relevance within existing permissions.
+
+## Compact evidence for a model
+
+The core `decisionContext` helper selects a single field from a unique
+chain and returns source IDs, the normalized subject, the field name and
+the requested distance from the latest recorded change. For example, the
+previous value at depth three is the old value of the third transition
+counting backward. A ticket at depth one belongs to the second transition.
+The [NeMo provider](../integrations/nemo/README.md) can opt into this form.
+The existing MCP handoff remains available for inspecting the wider history.
+
+The selector requires an explicit matching subject and a consistent scope.
+Unknown phrasing, stale records and missing transitions can still cause
+mistakes. It only sees the supplied window. In particular it cannot prove
+that a newer record was omitted. Equal timestamps are not ordered by fiat.

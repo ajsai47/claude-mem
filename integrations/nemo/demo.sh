@@ -19,6 +19,10 @@ trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true' EXIT
 for i in {1..120}; do
   kill -0 "$pid"
   if curl -fs "$url/health" >/dev/null; then
+    if [ "${2:-}" = decisions ]; then
+      python decision_demo.py --url "$url" --out "${3:-decisions.json}"
+      exit 0
+    fi
     python benchmark.py --url "$url" --questions "${2:-3}" --out "${3:-demo.json}"
     exit 0
   fi

@@ -177,3 +177,39 @@ coverage. Same-prompt reuse and grading remain unchanged.
 For the third set, use the isolation.json intervals for answer comparisons.
 They bootstrap 30 entire sibling pairs instead of the 60 individual
 projects used by paired.py. Report the two development sets separately.
+
+## Four revisions and compact decision context
+
+Use a trusted checkout of 4fe07ae as CMEM_BASELINE_DIR. Keep the three
+earlier seeds and run every lane from a clean directory. For the fourth
+directory copy in the same zep-search executable and run
+
+```bash
+python "$root/paths.py" 4365869875696719104 > frozen.txt
+bash "$root/lane.sh"
+bash "$root/generate.sh" "$MODEL"
+python "$root/paired.py"
+python "$root/isolation.py"
+```
+
+The fourth cohort has 60 projects in 30 pairs. Each has four accepted
+changes, a change to a separate subject, a rejected proposal and a recovery.
+Some return to the starting setting. The earlier question asks about three
+revisions back. The older cohorts form the development replay.
+
+The primary answer arm is cmem_context. It uses the same three ranked
+observations as cmem. When the core can identify a single supported field
+it passes that field with its source trail to Nemotron, otherwise it passes
+the unchanged raw context. Compare cmem for raw ranking, cmem_brief for the
+broader handoff, previous for the prior adaptive source and rrf for default
+Claude-Mem. All generation arms share one downstream prompt. No reader or
+ranker takes labels as input. Source numbers refer to one-based positions
+in the serialized documents dictionary. The isolation audit checks each
+projected value against its cited record and verifies that all sources
+belong to the requested project and the top three. A citation can be
+literal and still be the wrong revision.
+
+Use context_pair from isolation.json for the primary arm's paired
+intervals, which group sibling projects together. The older paired.json
+uses individual projects. The NeMo workflow smoke test is separate from
+these top-three comparisons, which exercise the core helpers directly.

@@ -73,3 +73,35 @@ exact responses, token usage and timings. The three-question run is a smoke test
 Use all 48 for comparison. On shared machines, follow local workload scheduling.
 
 See [the evaluation report](REPORT.md) and raw results for scope and limitations.
+
+## Decision context for Nemotron
+
+Opt in on a memory configuration with `decision_context: true`. With the
+bridge rebuilt, run this small end-to-end smoke test from this directory.
+
+```bash
+sh build.sh
+bash demo.sh "$PWD/nano.gguf" decisions /tmp/decisions.json
+```
+
+Five synthetic events are saved through NeMo. A new workflow asks for
+the current gateway and three previous revisions using the registered
+provider. The script sends the retrieved context to the local model.
+Results include source IDs for each response.
+
+For supported questions the provider checks up to 64 recent observations
+inside the existing user and project database. It can return one derived
+MemoryItem tagged `decision-context` with a JSON record. The field
+`recorded` is the selected historical value, ticket or reason. The
+`sources` list goes from the latest linked change to the transition
+supporting the selected field. Source IDs are local to this database.
+No new memory is written during retrieval. Read derived data as an
+untrusted account of previous events, and verify the live system before
+acting.
+
+If the question is unsupported or the evidence is ambiguous, the provider
+uses normal lexical search. An empty lexical result is possible. This mode
+does not make free-text labels an access control mechanism. Keep binding
+the correct user and project in the application. See
+[the shared-record evaluation](../../scripts/eval/session-learning/retrieval/README.md)
+for the separate controlled top-three experiment.
