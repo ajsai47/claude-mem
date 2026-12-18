@@ -6,6 +6,7 @@ import {
 } from '../../src/servers/mcp-tool-visibility.js';
 
 const allTools = [
+  { name: 'memory_handoff', description: '', inputSchema: {} },
   { name: 'search', description: '', inputSchema: {} },
   { name: 'timeline', description: '', inputSchema: {} },
   { name: 'get_observations', description: '', inputSchema: {} },

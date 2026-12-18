@@ -10,6 +10,7 @@
  * in either; it is in the MCP server's instructions (shared/memory-instructions.ts).
  */
 
+import { handoff } from '../memory/handoff.js';
 import path from 'path';
 import { homedir } from 'os';
 import { existsSync, unlinkSync } from 'fs';
@@ -202,6 +203,16 @@ function buildAgentContextOutput(
   const output: string[] = [...renderHeader(config, false)];
   for (const section of [leads.healthWarning, leads.rulesSection, leads.workStateSection]) {
     if (section) output.push(section, '');
+  }
+  // Restrict the automatic brief to fields already selected for injection.
+  // Budget reduction drops this with full detail. Never combine checkouts.
+  if (parts.fullObservationIds.size && new Set(observations.map(row => row.project)).size === 1) {
+    const detail = observations.filter(row => parts.fullObservationIds.has(row.id)).map(row => ({
+      ...row, narrative: config.fullObservationField === 'narrative' ? row.narrative : null,
+      facts: config.fullObservationField === 'facts' ? row.facts : null,
+    }));
+    const brief = handoff(detail, '', 720);
+    if (brief.length) output.push('Historical evidence only. Verify before acting.', ...brief, '');
   }
   output.push(...renderPreviouslySection(parts.priorMessages, false));
   output.push(...renderAgentTimeline(parts.timeline, parts.fullObservationIds, config, parts.expandedSummaryId));

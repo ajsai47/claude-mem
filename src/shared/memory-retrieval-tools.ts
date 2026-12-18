@@ -1,6 +1,6 @@
 /** Lightweight classifiers shared by hooks, ingestion and raw tool storage. */
 const RETRIEVAL_TOOLS = new Set([
-  'dumb_search', 'claude_mem_search', 'claude_mem_timeline', 'claude_mem_get_observations', 'mem_search', 'search', 'timeline', 'get_observations', 'get_summaries',
+  'memory_handoff', 'dumb_search', 'claude_mem_search', 'claude_mem_timeline', 'claude_mem_get_observations', 'mem_search', 'search', 'timeline', 'get_observations', 'get_summaries',
   'get_tool_uses', 'get_transcript_segment', 'reobserve_transcript', 'save_meta_observation', 'session_start_context', 'observation_search', 'observation_context',
   'memory_search', 'memory_context', 'get_review_stack', 'import_review_cards',
 ]);

@@ -18,6 +18,7 @@ import { projectReadKeysFor, requestedSearchProjects } from './project-where-fil
 import { AppError } from '../../server/ErrorHandler.js';
 import { logger } from '../../../utils/logger.js';
 import { normalizePlatformSource } from '../../../shared/platform-source.js';
+import { adaptiveRank } from '../../memory/adaptive.js';
 import { fuseByReciprocalRank } from '../../../shared/reciprocal-rank-fusion.js';
 import { epochMs } from '../../../shared/epoch-ms.js';
 import { resolveDateBound } from '../../../shared/date-bounds.js';
@@ -323,7 +324,10 @@ export class SearchOrchestrator {
       const indexed = vectorResult.semanticIncomplete && semanticRows.length > 0
         ? this.vectorSearch?.indexedIds(SEARCH_CATEGORY_KIND[category], voters.map(row => row.id)) : undefined;
       const waiting = indexed ? voters.filter(row => !indexed.has(row.id)) : [];
-      const fused = fuseByReciprocalRank([semanticRows, indexed ? voters.filter(row => indexed.has(row.id)) : voters]);
+      const eligible = indexed ? voters.filter(row => indexed.has(row.id)) : voters;
+      const fused = category === 'observations' && options.query && process.env.CLAUDE_MEM_ADAPTIVE_RANKING === 'true'
+        ? adaptiveRank(options.query, semanticRows, eligible)
+        : fuseByReciprocalRank([semanticRows, eligible]);
       const ranked = waiting[0] && waiting[0] === voters[0] ? takeTurns(waiting, fused) : takeTurns(fused, waiting);
       const seen = new Set<number>();
       // Read at least `end` keyword rows above. Until that leg is exhausted,

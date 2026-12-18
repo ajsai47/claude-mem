@@ -3,6 +3,7 @@ import express, { Request, Response } from 'express';
 import * as fs from 'fs';
 import path from 'path';
 import { z } from 'zod';
+import { handoff } from '../../../memory/handoff.js';
 import { SearchManager } from '../../SearchManager.js';
 import { meaningSearchResultNotice } from '../../../../ui/meaning-search-state.js';
 import type { SearchTelemetryEnvelope } from '../../SearchManager.js';
@@ -472,6 +473,25 @@ export class SearchRoutes extends BaseRouteHandler {
 
     app.get('/api/context/recent', this.handleGetRecentContext.bind(this));
     app.get('/api/context/preview', this.handleContextPreview.bind(this));
+    app.get('/api/context/handoff', this.wrapHandler(async (req: Request, res: Response) => {
+      const { project, query = '', headRepo, headBranch, headSha, headRefs, platformSource } = this.searchArgsFromRequest(req);
+      if (typeof project !== 'string' || !project.trim() || typeof query !== 'string' || query.length > 1024) {
+        throw new AppError('Supply one project and a question up to 1024 characters.', 400, 'INVALID_SEARCH_REQUEST');
+      }
+      const scope = { project, headRepo, headBranch, headSha, headRefs, platformSource,
+        type: 'observations', format: 'json', limit: 64 };
+      const recent = await this.searchManager.search({ ...scope, orderBy: 'date_desc' });
+      const matches = query.trim() ? await this.searchManager.search({ ...scope, query }) : undefined;
+      const rows = new Map<number, ObservationSearchResult>();
+      for (const row of [...recent.observations, ...(matches?.observations ?? [])]) {
+        if (row.project === project) rows.set(row.id, row);
+      }
+      const lines = handoff([...rows.values()], query);
+      res.type('text/plain').send(lines.length
+        ? ['Reported history only. Check cited observations and live state before acting.', ...lines].join('\n')
+        : 'No supported changes or recoveries in this project window.');
+    }));
+
     app.get('/api/context/inject', this.handleContextInject.bind(this));
     app.post('/api/context/semantic', validateBody(semanticContextSchema), this.handleSemanticContext.bind(this));
     app.post('/api/context/rules', validateBody(matchingRulesSchema), this.handleMatchingRules.bind(this));

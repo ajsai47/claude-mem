@@ -787,6 +787,19 @@ Optional Dumb search: \`dumb_search({query, project})\`. Doesn’t reason about 
     })
   },
   {
+    name: 'memory_handoff',
+    description: 'Review reported changes, previous values, reasons and successful recoveries for one local project. Includes observation IDs. Verify before acting.',
+    inputSchema: {
+      type: 'object', required: ['project'], additionalProperties: false,
+      properties: { project: { type: 'string', minLength: 1 }, query: { type: 'string', maxLength: 1024 } },
+    },
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
+    handler: async (args: any) => {
+      if (selectRuntime() === 'server') return mcpTextResult('memory_handoff requires the local worker.', true);
+      return callWorker('/api/context/handoff', { text: true, query: { project: args.project, query: args.query ?? '', ...branchHeadQuery() } });
+    }
+  },
+  {
     name: 'search',
     description: 'Smart search (default), step 1: search memory for an index with IDs. Review it, use timeline for context, then get_observations only for selected IDs. Params: query, limit, project, platformSource, type, obs_type, dateStart, dateEnd, offset, orderBy',
     inputSchema: {

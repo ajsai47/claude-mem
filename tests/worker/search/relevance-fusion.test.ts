@@ -68,6 +68,25 @@ describe('worker relevance search fuses the vector leg with keyword matches', ()
     store.close();
   });
 
+  it('keeps adaptive history weighting opt-in', async () => {
+    setup(2);
+    const old = storeObservation('Policy one', 'Changed the cache from blue to red.', 4, 102);
+    const recent = storeObservation('Policy two', 'Changed the cache from red to green.', 3, 103);
+    const vector = fixedVectorSearch(rankedHits('observation', [old, recent], () => 0.2));
+    const service = new SearchManager(search, store, vector, {} as any, {} as any);
+    const first = async () => (await service.search({ ...args, query: 'current' })).observations[0]?.id;
+    const previous = process.env.CLAUDE_MEM_ADAPTIVE_RANKING;
+    try {
+      delete process.env.CLAUDE_MEM_ADAPTIVE_RANKING;
+      expect(await first()).toBe(old);
+      process.env.CLAUDE_MEM_ADAPTIVE_RANKING = 'true';
+      expect(await first()).toBe(recent);
+    } finally {
+      if (previous === undefined) delete process.env.CLAUDE_MEM_ADAPTIVE_RANKING;
+      else process.env.CLAUDE_MEM_ADAPTIVE_RANKING = previous;
+    }
+  });
+
   it('returns an exact identifier match that the vector leg ranks below the page', async () => {
     setup(2);
     const telemetry: SearchTelemetryEnvelope = {};
