@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claude-mem-nat"
+version = "0.1.0"
+description = "Local Claude-Mem memory provider for NVIDIA NeMo Agent Toolkit"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = ["nvidia-nat-core==1.10.0", "langchain-core==1.9.5"]
+
+[project.entry-points."nat.components"]
+claude_mem = "claude_mem_nat.register"
+
+[tool.setuptools.package-data]
+claude_mem_nat = ["bridge.js"]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]

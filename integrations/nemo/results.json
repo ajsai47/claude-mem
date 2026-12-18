@@ -1,0 +1,2211 @@
+{
+  "summary": {
+    "queries": 48,
+    "hits_at_1": 48,
+    "hits_at_3": 48,
+    "p50_ms": 34.09,
+    "p95_ms": 42.14,
+    "questions": 48,
+    "none": 0,
+    "recent": 3,
+    "retrieved": 46
+  },
+  "seed": 17,
+  "nat": "1.10.0",
+  "python": "3.12.15",
+  "platform": "Darwin arm64",
+  "bun": "1.4.4",
+  "benchmark_sha256": "4ced7f73cdbbd965c943d8abbde93a696c5795c896cb0105317f79c961c16c54",
+  "rows": [
+    {
+      "query": "atlas incident channel",
+      "answer": "9449C7",
+      "retrieved": {
+        "output": "9449C7",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 58,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 156.83
+      },
+      "rank": 1,
+      "search_ms": 31.33,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "ms": 174.59
+      },
+      "recent": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 83,
+          "total_tokens": 86,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 137.14
+      }
+    },
+    {
+      "query": "kelp rollback artifact",
+      "answer": "7A5734",
+      "retrieved": {
+        "output": "7A5734",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 61,
+          "total_tokens": 68,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 158.28
+      },
+      "rank": 1,
+      "search_ms": 39.04,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 47,
+          "total_tokens": 50,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 119.64
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 85,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 162.47
+      }
+    },
+    {
+      "query": "birch rollback artifact",
+      "answer": "5970BE",
+      "retrieved": {
+        "output": "5970BE",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 60,
+          "total_tokens": 66,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 148.55
+      },
+      "rank": 1,
+      "search_ms": 33.83,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 47,
+          "total_tokens": 50,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 120.37
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 85,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 162.81
+      }
+    },
+    {
+      "query": "birch deployment region",
+      "answer": "8E7A42",
+      "retrieved": {
+        "output": "8E7A42",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 59,
+          "total_tokens": 66,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 160.08
+      },
+      "rank": 1,
+      "search_ms": 35.4,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 119.65
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 84,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 175.16
+      }
+    },
+    {
+      "query": "harbor rollback artifact",
+      "answer": "D13DB9",
+      "retrieved": {
+        "output": "D13DB9",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 58,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 146.97
+      },
+      "rank": 1,
+      "search_ms": 33.68,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 109.09
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 84,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 161.32
+      }
+    },
+    {
+      "query": "lunar approval ticket",
+      "answer": "88CE7C",
+      "retrieved": {
+        "output": "88CE7C",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 57,
+          "total_tokens": 63,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 146.57
+      },
+      "rank": 1,
+      "search_ms": 32.92,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 120.44
+      },
+      "recent": {
+        "output": "02A40C",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 83,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 172.74
+      }
+    },
+    {
+      "query": "iris rollback artifact",
+      "answer": "BE900F",
+      "retrieved": {
+        "output": "BE900F",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 57,
+          "total_tokens": 63,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 147.12
+      },
+      "rank": 1,
+      "search_ms": 38.22,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 108.98
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 84,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 151.86
+      }
+    },
+    {
+      "query": "dune deployment region",
+      "answer": "CD9D53",
+      "retrieved": {
+        "output": "CD9D53",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 57,
+          "total_tokens": 63,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 146.85
+      },
+      "rank": 1,
+      "search_ms": 36.6,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 108.7
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 84,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 163.06
+      }
+    },
+    {
+      "query": "birch incident channel",
+      "answer": "0DCAA8",
+      "retrieved": {
+        "output": "0DCAA8",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 57,
+          "total_tokens": 62,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 129.97
+      },
+      "rank": 1,
+      "search_ms": 33.21,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 108.59
+      },
+      "recent": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 84,
+          "total_tokens": 87,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 121.01
+      }
+    },
+    {
+      "query": "lunar deployment region",
+      "answer": "1DC0DC",
+      "retrieved": {
+        "output": "1DC0DC",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 56,
+          "total_tokens": 61,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 132.06
+      },
+      "rank": 1,
+      "search_ms": 33.62,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 97.56
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 83,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 162.62
+      }
+    },
+    {
+      "query": "iris deployment region",
+      "answer": "1A745B",
+      "retrieved": {
+        "output": "1A745B",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 57,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 156.62
+      },
+      "rank": 1,
+      "search_ms": 33.39,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 102.35
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 83,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 162.99
+      }
+    },
+    {
+      "query": "juniper rollback artifact",
+      "answer": "F45876",
+      "retrieved": {
+        "output": "F45876",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 61,
+          "total_tokens": 68,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 157.47
+      },
+      "rank": 1,
+      "search_ms": 33.48,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 47,
+          "total_tokens": 50,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 119.87
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 85,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 163.59
+      }
+    },
+    {
+      "query": "ember approval ticket",
+      "answer": "4D44CB",
+      "retrieved": {
+        "output": "4D44CB",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 56,
+          "total_tokens": 62,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 147.33
+      },
+      "rank": 1,
+      "search_ms": 35.81,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 117.18
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 83,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 172.5
+      }
+    },
+    {
+      "query": "glacier approval ticket",
+      "answer": "F2BD08",
+      "retrieved": {
+        "output": "F2BD08",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 58,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 147.66
+      },
+      "rank": 1,
+      "search_ms": 33.22,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 108.29
+      },
+      "recent": {
+        "output": "02A40C",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 84,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 163.92
+      }
+    },
+    {
+      "query": "juniper incident channel",
+      "answer": "CF982E",
+      "retrieved": {
+        "output": "CF982E",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 58,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 148.08
+      },
+      "rank": 1,
+      "search_ms": 32.83,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 120.17
+      },
+      "recent": {
+        "output": "02A40C",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 84,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 174.24
+      }
+    },
+    {
+      "query": "glacier incident channel",
+      "answer": "4880BB",
+      "retrieved": {
+        "output": "4880BB",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 59,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 150.92
+      },
+      "rank": 1,
+      "search_ms": 31.41,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 117.39
+      },
+      "recent": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 84,
+          "total_tokens": 87,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 127.69
+      }
+    },
+    {
+      "query": "glacier deployment region",
+      "answer": "29EA0F",
+      "retrieved": {
+        "output": "29EA0F",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 59,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 145.81
+      },
+      "rank": 1,
+      "search_ms": 33.34,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 109.2
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 84,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 165.66
+      }
+    },
+    {
+      "query": "atlas approval ticket",
+      "answer": "BB3300",
+      "retrieved": {
+        "output": "BB3300",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 56,
+          "total_tokens": 62,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 150.69
+      },
+      "rank": 1,
+      "search_ms": 33.09,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 117.22
+      },
+      "recent": {
+        "output": "02A40C",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 83,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 168.54
+      }
+    },
+    {
+      "query": "harbor deployment region",
+      "answer": "AC3A48",
+      "retrieved": {
+        "output": "AC3A48",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 56,
+          "total_tokens": 62,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 154.86
+      },
+      "rank": 1,
+      "search_ms": 36.35,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 98.19
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 83,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 162.91
+      }
+    },
+    {
+      "query": "comet deployment region",
+      "answer": "C4B213",
+      "retrieved": {
+        "output": "C4B213",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 57,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 152.66
+      },
+      "rank": 1,
+      "search_ms": 37.9,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 97.78
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 83,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 162.54
+      }
+    },
+    {
+      "query": "kelp incident channel",
+      "answer": "7F4489",
+      "retrieved": {
+        "output": "7F4489",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 59,
+          "total_tokens": 66,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 162.12
+      },
+      "rank": 1,
+      "search_ms": 37.57,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 127.98
+      },
+      "recent": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 84,
+          "total_tokens": 87,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 131.8
+      }
+    },
+    {
+      "query": "harbor approval ticket",
+      "answer": "092194",
+      "retrieved": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 58,
+          "total_tokens": 61,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 124.66
+      },
+      "rank": 1,
+      "search_ms": 35.8,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 115.32
+      },
+      "recent": {
+        "output": "02A40C",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 83,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 174.12
+      }
+    },
+    {
+      "query": "juniper deployment region",
+      "answer": "BFE996",
+      "retrieved": {
+        "output": "BFE996",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 58,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 172.56
+      },
+      "rank": 1,
+      "search_ms": 37.76,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 108.63
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 84,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 164.01
+      }
+    },
+    {
+      "query": "dune incident channel",
+      "answer": "1FD7BB",
+      "retrieved": {
+        "output": "1FD7BB",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 57,
+          "total_tokens": 62,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 162.89
+      },
+      "rank": 1,
+      "search_ms": 39.09,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 122.8
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 84,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 163.64
+      }
+    },
+    {
+      "query": "kelp deployment region",
+      "answer": "3BF32A",
+      "retrieved": {
+        "output": "3BF32A",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 58,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 139.97
+      },
+      "rank": 1,
+      "search_ms": 33.65,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 107.72
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 84,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 164.23
+      }
+    },
+    {
+      "query": "fern incident channel",
+      "answer": "9E4F66",
+      "retrieved": {
+        "output": "9E4F66",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 58,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 264.41
+      },
+      "rank": 1,
+      "search_ms": 31.8,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 121.59
+      },
+      "recent": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 84,
+          "total_tokens": 87,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 130.87
+      }
+    },
+    {
+      "query": "dune approval ticket",
+      "answer": "466BD3",
+      "retrieved": {
+        "output": "466BD3",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 58,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 153.63
+      },
+      "rank": 1,
+      "search_ms": 37.26,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 118.86
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 84,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 153.01
+      }
+    },
+    {
+      "query": "harbor incident channel",
+      "answer": "DD959C",
+      "retrieved": {
+        "output": "DD959C",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 56,
+          "total_tokens": 62,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 144.2
+      },
+      "rank": 1,
+      "search_ms": 34.87,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 110.95
+      },
+      "recent": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 83,
+          "total_tokens": 86,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 120.9
+      }
+    },
+    {
+      "query": "comet incident channel",
+      "answer": "813871",
+      "retrieved": {
+        "output": "813871",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 58,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 163.95
+      },
+      "rank": 1,
+      "search_ms": 41.81,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 97.73
+      },
+      "recent": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 83,
+          "total_tokens": 86,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 120.88
+      }
+    },
+    {
+      "query": "glacier rollback artifact",
+      "answer": "D1C0D6",
+      "retrieved": {
+        "output": "D1C0D6",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 61,
+          "total_tokens": 68,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 152.71
+      },
+      "rank": 1,
+      "search_ms": 34.09,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 47,
+          "total_tokens": 50,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 101.55
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 85,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 152.48
+      }
+    },
+    {
+      "query": "atlas deployment region",
+      "answer": "9B5A53",
+      "retrieved": {
+        "output": "9B5A53",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 58,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 156.13
+      },
+      "rank": 1,
+      "search_ms": 42.42,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 110.98
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 83,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 162.82
+      }
+    },
+    {
+      "query": "atlas rollback artifact",
+      "answer": "D40DD3",
+      "retrieved": {
+        "output": "D40DD3",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 58,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 145.46
+      },
+      "rank": 1,
+      "search_ms": 42.14,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 99.0
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 84,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 152.14
+      }
+    },
+    {
+      "query": "kelp approval ticket",
+      "answer": "6D7CDC",
+      "retrieved": {
+        "output": "6D7CDC",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 57,
+          "total_tokens": 62,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 129.95
+      },
+      "rank": 1,
+      "search_ms": 34.0,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 99.54
+      },
+      "recent": {
+        "output": "02A40C",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 84,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 162.15
+      }
+    },
+    {
+      "query": "lunar incident channel",
+      "answer": "20E3CD",
+      "retrieved": {
+        "output": "20E3CD",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 57,
+          "total_tokens": 63,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 149.1
+      },
+      "rank": 1,
+      "search_ms": 34.17,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 97.66
+      },
+      "recent": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 83,
+          "total_tokens": 86,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 120.58
+      }
+    },
+    {
+      "query": "birch approval ticket",
+      "answer": "386728",
+      "retrieved": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 59,
+          "total_tokens": 62,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 108.44
+      },
+      "rank": 1,
+      "search_ms": 43.93,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 98.21
+      },
+      "recent": {
+        "output": "02A40C",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 84,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 163.69
+      }
+    },
+    {
+      "query": "fern deployment region",
+      "answer": "3F3B71",
+      "retrieved": {
+        "output": "3F3B71",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 58,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 164.11
+      },
+      "rank": 1,
+      "search_ms": 34.1,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 98.75
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 84,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 163.42
+      }
+    },
+    {
+      "query": "comet approval ticket",
+      "answer": "D6D169",
+      "retrieved": {
+        "output": "D6D169",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 57,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 156.29
+      },
+      "rank": 1,
+      "search_ms": 34.28,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 110.97
+      },
+      "recent": {
+        "output": "02A40C",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 83,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 166.2
+      }
+    },
+    {
+      "query": "fern rollback artifact",
+      "answer": "A97D8F",
+      "retrieved": {
+        "output": "A97D8F",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 59,
+          "total_tokens": 66,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 161.85
+      },
+      "rank": 1,
+      "search_ms": 32.41,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 47,
+          "total_tokens": 50,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 121.29
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 85,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 155.62
+      }
+    },
+    {
+      "query": "fern approval ticket",
+      "answer": "236B5D",
+      "retrieved": {
+        "output": "236B5D",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 58,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 151.08
+      },
+      "rank": 1,
+      "search_ms": 32.44,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 124.62
+      },
+      "recent": {
+        "output": "02A40C",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 84,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 173.24
+      }
+    },
+    {
+      "query": "ember incident channel",
+      "answer": "6B866E",
+      "retrieved": {
+        "output": "6B866E",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 57,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 154.43
+      },
+      "rank": 1,
+      "search_ms": 35.37,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 99.58
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 83,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 161.79
+      }
+    },
+    {
+      "query": "ember rollback artifact",
+      "answer": "479E92",
+      "retrieved": {
+        "output": "479E92",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 59,
+          "total_tokens": 66,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 157.77
+      },
+      "rank": 1,
+      "search_ms": 31.49,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 99.0
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 84,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 153.29
+      }
+    },
+    {
+      "query": "comet rollback artifact",
+      "answer": "7F703A",
+      "retrieved": {
+        "output": "7F703A",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 60,
+          "total_tokens": 67,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 163.93
+      },
+      "rank": 1,
+      "search_ms": 34.19,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 116.37
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 84,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 155.81
+      }
+    },
+    {
+      "query": "lunar rollback artifact",
+      "answer": "B82B9F",
+      "retrieved": {
+        "output": "B82B9F",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 59,
+          "total_tokens": 66,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 156.16
+      },
+      "rank": 1,
+      "search_ms": 32.49,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 121.56
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 84,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 155.85
+      }
+    },
+    {
+      "query": "iris approval ticket",
+      "answer": "B5939A",
+      "retrieved": {
+        "output": "B5939A",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 56,
+          "total_tokens": 63,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 156.77
+      },
+      "rank": 1,
+      "search_ms": 34.88,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 110.44
+      },
+      "recent": {
+        "output": "02A40C",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 83,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 164.96
+      }
+    },
+    {
+      "query": "iris incident channel",
+      "answer": "19C05A",
+      "retrieved": {
+        "output": "19C05A",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 57,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 156.6
+      },
+      "rank": 1,
+      "search_ms": 32.71,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 99.57
+      },
+      "recent": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 83,
+          "total_tokens": 86,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 121.73
+      }
+    },
+    {
+      "query": "juniper approval ticket",
+      "answer": "02A40C",
+      "retrieved": {
+        "output": "02A40C",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 60,
+          "total_tokens": 67,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 142.58
+      },
+      "rank": 1,
+      "search_ms": 31.41,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 46,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 101.4
+      },
+      "recent": {
+        "output": "02A40C",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 84,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 162.52
+      }
+    },
+    {
+      "query": "dune rollback artifact",
+      "answer": "A286DA",
+      "retrieved": {
+        "output": "A286DA",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 59,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 153.3
+      },
+      "rank": 1,
+      "search_ms": 38.96,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 47,
+          "total_tokens": 50,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 112.5
+      },
+      "recent": {
+        "output": "A286DA",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 85,
+          "total_tokens": 91,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 153.49
+      }
+    },
+    {
+      "query": "ember deployment region",
+      "answer": "64A42A",
+      "retrieved": {
+        "output": "64A42A",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 57,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 158.45
+      },
+      "rank": 1,
+      "search_ms": 33.88,
+      "none": {
+        "output": "UNKNOWN",
+        "correct": false,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 45,
+          "total_tokens": 48,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 111.48
+      },
+      "recent": {
+        "output": "64A42A",
+        "correct": true,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 83,
+          "total_tokens": 90,
+          "prompt_tokens_details": {
+            "cached_tokens": 6
+          }
+        },
+        "ms": 163.5
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "nemotron",
+      "aliases": [
+        "nemotron"
+      ],
+      "tags": [],
+      "object": "model",
+      "architecture": {
+        "input_modalities": [
+          "text"
+        ],
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "created": 1797611360,
+      "owned_by": "llamacpp",
+      "meta": {
+        "vocab_type": 2,
+        "n_vocab": 131072,
+        "n_ctx": 2048,
+        "n_ctx_train": 1048576,
+        "n_embd": 3136,
+        "n_params": 3973556832,
+        "size": 2829187200,
+        "ftype": "Q4_K - Medium"
+      }
+    }
+  ]
+}

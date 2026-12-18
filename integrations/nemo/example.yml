@@ -1,0 +1,15 @@
+# Merge into a NeMo Agent Toolkit 1.10 workflow. Single-user example only.
+memory:
+  history:
+    _type: claude_mem
+    project: deployment-demo
+    data_dir: ~/.claude-mem-nat
+functions:
+  save_note:
+    _type: add_memory
+    memory: history
+    user_id: demo-operator
+  find_note:
+    _type: get_memory
+    memory: history
+    user_id: demo-operator

@@ -1,0 +1,13 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+claude_mem_nat/bridge.js
+
+/LICENSE
+/NOTICE
+/demo.json
+
+.venv/
+*.gguf

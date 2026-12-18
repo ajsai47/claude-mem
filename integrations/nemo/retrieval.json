@@ -1,0 +1,1512 @@
+{
+  "summary": {
+    "exact": {
+      "n": 48,
+      "hit1": 48,
+      "hit3": 48,
+      "mrr3": 1.0
+    },
+    "question": {
+      "n": 48,
+      "hit1": 48,
+      "hit3": 48,
+      "mrr3": 1.0
+    },
+    "synonym": {
+      "n": 48,
+      "hit1": 12,
+      "hit3": 36,
+      "mrr3": 0.4583
+    }
+  },
+  "rows": [
+    {
+      "category": "exact",
+      "query": "atlas incident channel",
+      "answer": "9449C7",
+      "rank": 1,
+      "hits": [
+        "atlas incident channel is 9449C7."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the incident channel for atlas?",
+      "answer": "9449C7",
+      "rank": 1,
+      "hits": [
+        "atlas incident channel is 9449C7.",
+        "atlas approval ticket is BB3300.",
+        "atlas deployment region is 9B5A53."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "atlas outage room",
+      "answer": "9449C7",
+      "rank": 1,
+      "hits": [
+        "atlas incident channel is 9449C7.",
+        "atlas approval ticket is BB3300.",
+        "atlas deployment region is 9B5A53."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "kelp rollback artifact",
+      "answer": "7A5734",
+      "rank": 1,
+      "hits": [
+        "kelp rollback artifact is 7A5734."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the rollback artifact for kelp?",
+      "answer": "7A5734",
+      "rank": 1,
+      "hits": [
+        "kelp rollback artifact is 7A5734.",
+        "kelp incident channel is 7F4489.",
+        "kelp deployment region is 3BF32A."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "kelp revert package",
+      "answer": "7A5734",
+      "rank": 1,
+      "hits": [
+        "kelp rollback artifact is 7A5734.",
+        "kelp incident channel is 7F4489.",
+        "kelp deployment region is 3BF32A."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "birch rollback artifact",
+      "answer": "5970BE",
+      "rank": 1,
+      "hits": [
+        "birch rollback artifact is 5970BE."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the rollback artifact for birch?",
+      "answer": "5970BE",
+      "rank": 1,
+      "hits": [
+        "birch rollback artifact is 5970BE.",
+        "birch deployment region is 8E7A42.",
+        "birch incident channel is 0DCAA8."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "birch revert package",
+      "answer": "5970BE",
+      "rank": 1,
+      "hits": [
+        "birch rollback artifact is 5970BE.",
+        "birch deployment region is 8E7A42.",
+        "birch incident channel is 0DCAA8."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "birch deployment region",
+      "answer": "8E7A42",
+      "rank": 1,
+      "hits": [
+        "birch deployment region is 8E7A42."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the deployment region for birch?",
+      "answer": "8E7A42",
+      "rank": 1,
+      "hits": [
+        "birch deployment region is 8E7A42.",
+        "birch rollback artifact is 5970BE.",
+        "birch incident channel is 0DCAA8."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "birch hosting zone",
+      "answer": "8E7A42",
+      "rank": 2,
+      "hits": [
+        "birch rollback artifact is 5970BE.",
+        "birch deployment region is 8E7A42.",
+        "birch incident channel is 0DCAA8."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "harbor rollback artifact",
+      "answer": "D13DB9",
+      "rank": 1,
+      "hits": [
+        "harbor rollback artifact is D13DB9."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the rollback artifact for harbor?",
+      "answer": "D13DB9",
+      "rank": 1,
+      "hits": [
+        "harbor rollback artifact is D13DB9.",
+        "harbor deployment region is AC3A48.",
+        "harbor approval ticket is 092194."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "harbor revert package",
+      "answer": "D13DB9",
+      "rank": 1,
+      "hits": [
+        "harbor rollback artifact is D13DB9.",
+        "harbor deployment region is AC3A48.",
+        "harbor approval ticket is 092194."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "lunar approval ticket",
+      "answer": "88CE7C",
+      "rank": 1,
+      "hits": [
+        "lunar approval ticket is 88CE7C."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the approval ticket for lunar?",
+      "answer": "88CE7C",
+      "rank": 1,
+      "hits": [
+        "lunar approval ticket is 88CE7C.",
+        "lunar deployment region is 1DC0DC.",
+        "lunar incident channel is 20E3CD."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "lunar authorization request",
+      "answer": "88CE7C",
+      "rank": 1,
+      "hits": [
+        "lunar approval ticket is 88CE7C.",
+        "lunar deployment region is 1DC0DC.",
+        "lunar incident channel is 20E3CD."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "iris rollback artifact",
+      "answer": "BE900F",
+      "rank": 1,
+      "hits": [
+        "iris rollback artifact is BE900F."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the rollback artifact for iris?",
+      "answer": "BE900F",
+      "rank": 1,
+      "hits": [
+        "iris rollback artifact is BE900F.",
+        "iris deployment region is 1A745B.",
+        "iris approval ticket is B5939A."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "iris revert package",
+      "answer": "BE900F",
+      "rank": 1,
+      "hits": [
+        "iris rollback artifact is BE900F.",
+        "iris deployment region is 1A745B.",
+        "iris approval ticket is B5939A."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "dune deployment region",
+      "answer": "CD9D53",
+      "rank": 1,
+      "hits": [
+        "dune deployment region is CD9D53."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the deployment region for dune?",
+      "answer": "CD9D53",
+      "rank": 1,
+      "hits": [
+        "dune deployment region is CD9D53.",
+        "dune incident channel is 1FD7BB.",
+        "dune approval ticket is 466BD3."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "dune hosting zone",
+      "answer": "CD9D53",
+      "rank": 1,
+      "hits": [
+        "dune deployment region is CD9D53.",
+        "dune incident channel is 1FD7BB.",
+        "dune approval ticket is 466BD3."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "birch incident channel",
+      "answer": "0DCAA8",
+      "rank": 1,
+      "hits": [
+        "birch incident channel is 0DCAA8."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the incident channel for birch?",
+      "answer": "0DCAA8",
+      "rank": 1,
+      "hits": [
+        "birch incident channel is 0DCAA8.",
+        "birch rollback artifact is 5970BE.",
+        "birch deployment region is 8E7A42."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "birch outage room",
+      "answer": "0DCAA8",
+      "rank": 3,
+      "hits": [
+        "birch rollback artifact is 5970BE.",
+        "birch deployment region is 8E7A42.",
+        "birch incident channel is 0DCAA8."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "lunar deployment region",
+      "answer": "1DC0DC",
+      "rank": 1,
+      "hits": [
+        "lunar deployment region is 1DC0DC."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the deployment region for lunar?",
+      "answer": "1DC0DC",
+      "rank": 1,
+      "hits": [
+        "lunar deployment region is 1DC0DC.",
+        "lunar approval ticket is 88CE7C.",
+        "lunar incident channel is 20E3CD."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "lunar hosting zone",
+      "answer": "1DC0DC",
+      "rank": 2,
+      "hits": [
+        "lunar approval ticket is 88CE7C.",
+        "lunar deployment region is 1DC0DC.",
+        "lunar incident channel is 20E3CD."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "iris deployment region",
+      "answer": "1A745B",
+      "rank": 1,
+      "hits": [
+        "iris deployment region is 1A745B."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the deployment region for iris?",
+      "answer": "1A745B",
+      "rank": 1,
+      "hits": [
+        "iris deployment region is 1A745B.",
+        "iris rollback artifact is BE900F.",
+        "iris approval ticket is B5939A."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "iris hosting zone",
+      "answer": "1A745B",
+      "rank": 2,
+      "hits": [
+        "iris rollback artifact is BE900F.",
+        "iris deployment region is 1A745B.",
+        "iris approval ticket is B5939A."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "juniper rollback artifact",
+      "answer": "F45876",
+      "rank": 1,
+      "hits": [
+        "juniper rollback artifact is F45876."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the rollback artifact for juniper?",
+      "answer": "F45876",
+      "rank": 1,
+      "hits": [
+        "juniper rollback artifact is F45876.",
+        "juniper incident channel is CF982E.",
+        "juniper deployment region is BFE996."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "juniper revert package",
+      "answer": "F45876",
+      "rank": 1,
+      "hits": [
+        "juniper rollback artifact is F45876.",
+        "juniper incident channel is CF982E.",
+        "juniper deployment region is BFE996."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "ember approval ticket",
+      "answer": "4D44CB",
+      "rank": 1,
+      "hits": [
+        "ember approval ticket is 4D44CB."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the approval ticket for ember?",
+      "answer": "4D44CB",
+      "rank": 1,
+      "hits": [
+        "ember approval ticket is 4D44CB.",
+        "ember incident channel is 6B866E.",
+        "ember rollback artifact is 479E92."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "ember authorization request",
+      "answer": "4D44CB",
+      "rank": 1,
+      "hits": [
+        "ember approval ticket is 4D44CB.",
+        "ember incident channel is 6B866E.",
+        "ember rollback artifact is 479E92."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "glacier approval ticket",
+      "answer": "F2BD08",
+      "rank": 1,
+      "hits": [
+        "glacier approval ticket is F2BD08."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the approval ticket for glacier?",
+      "answer": "F2BD08",
+      "rank": 1,
+      "hits": [
+        "glacier approval ticket is F2BD08.",
+        "glacier incident channel is 4880BB.",
+        "glacier deployment region is 29EA0F."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "glacier authorization request",
+      "answer": "F2BD08",
+      "rank": 1,
+      "hits": [
+        "glacier approval ticket is F2BD08.",
+        "glacier incident channel is 4880BB.",
+        "glacier deployment region is 29EA0F."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "juniper incident channel",
+      "answer": "CF982E",
+      "rank": 1,
+      "hits": [
+        "juniper incident channel is CF982E."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the incident channel for juniper?",
+      "answer": "CF982E",
+      "rank": 1,
+      "hits": [
+        "juniper incident channel is CF982E.",
+        "juniper rollback artifact is F45876.",
+        "juniper deployment region is BFE996."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "juniper outage room",
+      "answer": "CF982E",
+      "rank": 2,
+      "hits": [
+        "juniper rollback artifact is F45876.",
+        "juniper incident channel is CF982E.",
+        "juniper deployment region is BFE996."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "glacier incident channel",
+      "answer": "4880BB",
+      "rank": 1,
+      "hits": [
+        "glacier incident channel is 4880BB."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the incident channel for glacier?",
+      "answer": "4880BB",
+      "rank": 1,
+      "hits": [
+        "glacier incident channel is 4880BB.",
+        "glacier approval ticket is F2BD08.",
+        "glacier deployment region is 29EA0F."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "glacier outage room",
+      "answer": "4880BB",
+      "rank": 2,
+      "hits": [
+        "glacier approval ticket is F2BD08.",
+        "glacier incident channel is 4880BB.",
+        "glacier deployment region is 29EA0F."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "glacier deployment region",
+      "answer": "29EA0F",
+      "rank": 1,
+      "hits": [
+        "glacier deployment region is 29EA0F."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the deployment region for glacier?",
+      "answer": "29EA0F",
+      "rank": 1,
+      "hits": [
+        "glacier deployment region is 29EA0F.",
+        "glacier approval ticket is F2BD08.",
+        "glacier incident channel is 4880BB."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "glacier hosting zone",
+      "answer": "29EA0F",
+      "rank": 3,
+      "hits": [
+        "glacier approval ticket is F2BD08.",
+        "glacier incident channel is 4880BB.",
+        "glacier deployment region is 29EA0F."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "atlas approval ticket",
+      "answer": "BB3300",
+      "rank": 1,
+      "hits": [
+        "atlas approval ticket is BB3300."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the approval ticket for atlas?",
+      "answer": "BB3300",
+      "rank": 1,
+      "hits": [
+        "atlas approval ticket is BB3300.",
+        "atlas incident channel is 9449C7.",
+        "atlas deployment region is 9B5A53."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "atlas authorization request",
+      "answer": "BB3300",
+      "rank": 2,
+      "hits": [
+        "atlas incident channel is 9449C7.",
+        "atlas approval ticket is BB3300.",
+        "atlas deployment region is 9B5A53."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "harbor deployment region",
+      "answer": "AC3A48",
+      "rank": 1,
+      "hits": [
+        "harbor deployment region is AC3A48."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the deployment region for harbor?",
+      "answer": "AC3A48",
+      "rank": 1,
+      "hits": [
+        "harbor deployment region is AC3A48.",
+        "harbor rollback artifact is D13DB9.",
+        "harbor approval ticket is 092194."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "harbor hosting zone",
+      "answer": "AC3A48",
+      "rank": 2,
+      "hits": [
+        "harbor rollback artifact is D13DB9.",
+        "harbor deployment region is AC3A48.",
+        "harbor approval ticket is 092194."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "comet deployment region",
+      "answer": "C4B213",
+      "rank": 1,
+      "hits": [
+        "comet deployment region is C4B213."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the deployment region for comet?",
+      "answer": "C4B213",
+      "rank": 1,
+      "hits": [
+        "comet deployment region is C4B213.",
+        "comet incident channel is 813871.",
+        "comet approval ticket is D6D169."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "comet hosting zone",
+      "answer": "C4B213",
+      "rank": 1,
+      "hits": [
+        "comet deployment region is C4B213.",
+        "comet incident channel is 813871.",
+        "comet approval ticket is D6D169."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "kelp incident channel",
+      "answer": "7F4489",
+      "rank": 1,
+      "hits": [
+        "kelp incident channel is 7F4489."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the incident channel for kelp?",
+      "answer": "7F4489",
+      "rank": 1,
+      "hits": [
+        "kelp incident channel is 7F4489.",
+        "kelp rollback artifact is 7A5734.",
+        "kelp deployment region is 3BF32A."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "kelp outage room",
+      "answer": "7F4489",
+      "rank": 2,
+      "hits": [
+        "kelp rollback artifact is 7A5734.",
+        "kelp incident channel is 7F4489.",
+        "kelp deployment region is 3BF32A."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "harbor approval ticket",
+      "answer": "092194",
+      "rank": 1,
+      "hits": [
+        "harbor approval ticket is 092194."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the approval ticket for harbor?",
+      "answer": "092194",
+      "rank": 1,
+      "hits": [
+        "harbor approval ticket is 092194.",
+        "harbor rollback artifact is D13DB9.",
+        "harbor deployment region is AC3A48."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "harbor authorization request",
+      "answer": "092194",
+      "rank": 3,
+      "hits": [
+        "harbor rollback artifact is D13DB9.",
+        "harbor deployment region is AC3A48.",
+        "harbor approval ticket is 092194."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "juniper deployment region",
+      "answer": "BFE996",
+      "rank": 1,
+      "hits": [
+        "juniper deployment region is BFE996."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the deployment region for juniper?",
+      "answer": "BFE996",
+      "rank": 1,
+      "hits": [
+        "juniper deployment region is BFE996.",
+        "juniper rollback artifact is F45876.",
+        "juniper incident channel is CF982E."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "juniper hosting zone",
+      "answer": "BFE996",
+      "rank": 3,
+      "hits": [
+        "juniper rollback artifact is F45876.",
+        "juniper incident channel is CF982E.",
+        "juniper deployment region is BFE996."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "dune incident channel",
+      "answer": "1FD7BB",
+      "rank": 1,
+      "hits": [
+        "dune incident channel is 1FD7BB."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the incident channel for dune?",
+      "answer": "1FD7BB",
+      "rank": 1,
+      "hits": [
+        "dune incident channel is 1FD7BB.",
+        "dune deployment region is CD9D53.",
+        "dune approval ticket is 466BD3."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "dune outage room",
+      "answer": "1FD7BB",
+      "rank": 2,
+      "hits": [
+        "dune deployment region is CD9D53.",
+        "dune incident channel is 1FD7BB.",
+        "dune approval ticket is 466BD3."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "kelp deployment region",
+      "answer": "3BF32A",
+      "rank": 1,
+      "hits": [
+        "kelp deployment region is 3BF32A."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the deployment region for kelp?",
+      "answer": "3BF32A",
+      "rank": 1,
+      "hits": [
+        "kelp deployment region is 3BF32A.",
+        "kelp rollback artifact is 7A5734.",
+        "kelp incident channel is 7F4489."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "kelp hosting zone",
+      "answer": "3BF32A",
+      "rank": 3,
+      "hits": [
+        "kelp rollback artifact is 7A5734.",
+        "kelp incident channel is 7F4489.",
+        "kelp deployment region is 3BF32A."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "fern incident channel",
+      "answer": "9E4F66",
+      "rank": 1,
+      "hits": [
+        "fern incident channel is 9E4F66."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the incident channel for fern?",
+      "answer": "9E4F66",
+      "rank": 1,
+      "hits": [
+        "fern incident channel is 9E4F66.",
+        "fern deployment region is 3F3B71.",
+        "fern rollback artifact is A97D8F."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "fern outage room",
+      "answer": "9E4F66",
+      "rank": 1,
+      "hits": [
+        "fern incident channel is 9E4F66.",
+        "fern deployment region is 3F3B71.",
+        "fern rollback artifact is A97D8F."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "dune approval ticket",
+      "answer": "466BD3",
+      "rank": 1,
+      "hits": [
+        "dune approval ticket is 466BD3."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the approval ticket for dune?",
+      "answer": "466BD3",
+      "rank": 1,
+      "hits": [
+        "dune approval ticket is 466BD3.",
+        "dune deployment region is CD9D53.",
+        "dune incident channel is 1FD7BB."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "dune authorization request",
+      "answer": "466BD3",
+      "rank": 3,
+      "hits": [
+        "dune deployment region is CD9D53.",
+        "dune incident channel is 1FD7BB.",
+        "dune approval ticket is 466BD3."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "harbor incident channel",
+      "answer": "DD959C",
+      "rank": 1,
+      "hits": [
+        "harbor incident channel is DD959C."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the incident channel for harbor?",
+      "answer": "DD959C",
+      "rank": 1,
+      "hits": [
+        "harbor incident channel is DD959C.",
+        "harbor rollback artifact is D13DB9.",
+        "harbor deployment region is AC3A48."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "harbor outage room",
+      "answer": "DD959C",
+      "rank": null,
+      "hits": [
+        "harbor rollback artifact is D13DB9.",
+        "harbor deployment region is AC3A48.",
+        "harbor approval ticket is 092194."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "comet incident channel",
+      "answer": "813871",
+      "rank": 1,
+      "hits": [
+        "comet incident channel is 813871."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the incident channel for comet?",
+      "answer": "813871",
+      "rank": 1,
+      "hits": [
+        "comet incident channel is 813871.",
+        "comet deployment region is C4B213.",
+        "comet approval ticket is D6D169."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "comet outage room",
+      "answer": "813871",
+      "rank": 2,
+      "hits": [
+        "comet deployment region is C4B213.",
+        "comet incident channel is 813871.",
+        "comet approval ticket is D6D169."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "glacier rollback artifact",
+      "answer": "D1C0D6",
+      "rank": 1,
+      "hits": [
+        "glacier rollback artifact is D1C0D6."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the rollback artifact for glacier?",
+      "answer": "D1C0D6",
+      "rank": 1,
+      "hits": [
+        "glacier rollback artifact is D1C0D6.",
+        "glacier approval ticket is F2BD08.",
+        "glacier incident channel is 4880BB."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "glacier revert package",
+      "answer": "D1C0D6",
+      "rank": null,
+      "hits": [
+        "glacier approval ticket is F2BD08.",
+        "glacier incident channel is 4880BB.",
+        "glacier deployment region is 29EA0F."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "atlas deployment region",
+      "answer": "9B5A53",
+      "rank": 1,
+      "hits": [
+        "atlas deployment region is 9B5A53."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the deployment region for atlas?",
+      "answer": "9B5A53",
+      "rank": 1,
+      "hits": [
+        "atlas deployment region is 9B5A53.",
+        "atlas incident channel is 9449C7.",
+        "atlas approval ticket is BB3300."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "atlas hosting zone",
+      "answer": "9B5A53",
+      "rank": 3,
+      "hits": [
+        "atlas incident channel is 9449C7.",
+        "atlas approval ticket is BB3300.",
+        "atlas deployment region is 9B5A53."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "atlas rollback artifact",
+      "answer": "D40DD3",
+      "rank": 1,
+      "hits": [
+        "atlas rollback artifact is D40DD3."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the rollback artifact for atlas?",
+      "answer": "D40DD3",
+      "rank": 1,
+      "hits": [
+        "atlas rollback artifact is D40DD3.",
+        "atlas incident channel is 9449C7.",
+        "atlas approval ticket is BB3300."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "atlas revert package",
+      "answer": "D40DD3",
+      "rank": null,
+      "hits": [
+        "atlas incident channel is 9449C7.",
+        "atlas approval ticket is BB3300.",
+        "atlas deployment region is 9B5A53."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "kelp approval ticket",
+      "answer": "6D7CDC",
+      "rank": 1,
+      "hits": [
+        "kelp approval ticket is 6D7CDC."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the approval ticket for kelp?",
+      "answer": "6D7CDC",
+      "rank": 1,
+      "hits": [
+        "kelp approval ticket is 6D7CDC.",
+        "kelp rollback artifact is 7A5734.",
+        "kelp incident channel is 7F4489."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "kelp authorization request",
+      "answer": "6D7CDC",
+      "rank": null,
+      "hits": [
+        "kelp rollback artifact is 7A5734.",
+        "kelp incident channel is 7F4489.",
+        "kelp deployment region is 3BF32A."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "lunar incident channel",
+      "answer": "20E3CD",
+      "rank": 1,
+      "hits": [
+        "lunar incident channel is 20E3CD."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the incident channel for lunar?",
+      "answer": "20E3CD",
+      "rank": 1,
+      "hits": [
+        "lunar incident channel is 20E3CD.",
+        "lunar approval ticket is 88CE7C.",
+        "lunar deployment region is 1DC0DC."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "lunar outage room",
+      "answer": "20E3CD",
+      "rank": 3,
+      "hits": [
+        "lunar approval ticket is 88CE7C.",
+        "lunar deployment region is 1DC0DC.",
+        "lunar incident channel is 20E3CD."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "birch approval ticket",
+      "answer": "386728",
+      "rank": 1,
+      "hits": [
+        "birch approval ticket is 386728."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the approval ticket for birch?",
+      "answer": "386728",
+      "rank": 1,
+      "hits": [
+        "birch approval ticket is 386728.",
+        "birch rollback artifact is 5970BE.",
+        "birch deployment region is 8E7A42."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "birch authorization request",
+      "answer": "386728",
+      "rank": null,
+      "hits": [
+        "birch rollback artifact is 5970BE.",
+        "birch deployment region is 8E7A42.",
+        "birch incident channel is 0DCAA8."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "fern deployment region",
+      "answer": "3F3B71",
+      "rank": 1,
+      "hits": [
+        "fern deployment region is 3F3B71."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the deployment region for fern?",
+      "answer": "3F3B71",
+      "rank": 1,
+      "hits": [
+        "fern deployment region is 3F3B71.",
+        "fern incident channel is 9E4F66.",
+        "fern rollback artifact is A97D8F."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "fern hosting zone",
+      "answer": "3F3B71",
+      "rank": 2,
+      "hits": [
+        "fern incident channel is 9E4F66.",
+        "fern deployment region is 3F3B71.",
+        "fern rollback artifact is A97D8F."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "comet approval ticket",
+      "answer": "D6D169",
+      "rank": 1,
+      "hits": [
+        "comet approval ticket is D6D169."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the approval ticket for comet?",
+      "answer": "D6D169",
+      "rank": 1,
+      "hits": [
+        "comet approval ticket is D6D169.",
+        "comet deployment region is C4B213.",
+        "comet incident channel is 813871."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "comet authorization request",
+      "answer": "D6D169",
+      "rank": 3,
+      "hits": [
+        "comet deployment region is C4B213.",
+        "comet incident channel is 813871.",
+        "comet approval ticket is D6D169."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "fern rollback artifact",
+      "answer": "A97D8F",
+      "rank": 1,
+      "hits": [
+        "fern rollback artifact is A97D8F."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the rollback artifact for fern?",
+      "answer": "A97D8F",
+      "rank": 1,
+      "hits": [
+        "fern rollback artifact is A97D8F.",
+        "fern incident channel is 9E4F66.",
+        "fern deployment region is 3F3B71."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "fern revert package",
+      "answer": "A97D8F",
+      "rank": 3,
+      "hits": [
+        "fern incident channel is 9E4F66.",
+        "fern deployment region is 3F3B71.",
+        "fern rollback artifact is A97D8F."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "fern approval ticket",
+      "answer": "236B5D",
+      "rank": 1,
+      "hits": [
+        "fern approval ticket is 236B5D."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the approval ticket for fern?",
+      "answer": "236B5D",
+      "rank": 1,
+      "hits": [
+        "fern approval ticket is 236B5D.",
+        "fern incident channel is 9E4F66.",
+        "fern deployment region is 3F3B71."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "fern authorization request",
+      "answer": "236B5D",
+      "rank": null,
+      "hits": [
+        "fern incident channel is 9E4F66.",
+        "fern deployment region is 3F3B71.",
+        "fern rollback artifact is A97D8F."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "ember incident channel",
+      "answer": "6B866E",
+      "rank": 1,
+      "hits": [
+        "ember incident channel is 6B866E."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the incident channel for ember?",
+      "answer": "6B866E",
+      "rank": 1,
+      "hits": [
+        "ember incident channel is 6B866E.",
+        "ember approval ticket is 4D44CB.",
+        "ember rollback artifact is 479E92."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "ember outage room",
+      "answer": "6B866E",
+      "rank": 2,
+      "hits": [
+        "ember approval ticket is 4D44CB.",
+        "ember incident channel is 6B866E.",
+        "ember rollback artifact is 479E92."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "ember rollback artifact",
+      "answer": "479E92",
+      "rank": 1,
+      "hits": [
+        "ember rollback artifact is 479E92."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the rollback artifact for ember?",
+      "answer": "479E92",
+      "rank": 1,
+      "hits": [
+        "ember rollback artifact is 479E92.",
+        "ember approval ticket is 4D44CB.",
+        "ember incident channel is 6B866E."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "ember revert package",
+      "answer": "479E92",
+      "rank": 3,
+      "hits": [
+        "ember approval ticket is 4D44CB.",
+        "ember incident channel is 6B866E.",
+        "ember rollback artifact is 479E92."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "comet rollback artifact",
+      "answer": "7F703A",
+      "rank": 1,
+      "hits": [
+        "comet rollback artifact is 7F703A."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the rollback artifact for comet?",
+      "answer": "7F703A",
+      "rank": 1,
+      "hits": [
+        "comet rollback artifact is 7F703A.",
+        "comet deployment region is C4B213.",
+        "comet incident channel is 813871."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "comet revert package",
+      "answer": "7F703A",
+      "rank": null,
+      "hits": [
+        "comet deployment region is C4B213.",
+        "comet incident channel is 813871.",
+        "comet approval ticket is D6D169."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "lunar rollback artifact",
+      "answer": "B82B9F",
+      "rank": 1,
+      "hits": [
+        "lunar rollback artifact is B82B9F."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the rollback artifact for lunar?",
+      "answer": "B82B9F",
+      "rank": 1,
+      "hits": [
+        "lunar rollback artifact is B82B9F.",
+        "lunar approval ticket is 88CE7C.",
+        "lunar deployment region is 1DC0DC."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "lunar revert package",
+      "answer": "B82B9F",
+      "rank": null,
+      "hits": [
+        "lunar approval ticket is 88CE7C.",
+        "lunar deployment region is 1DC0DC.",
+        "lunar incident channel is 20E3CD."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "iris approval ticket",
+      "answer": "B5939A",
+      "rank": 1,
+      "hits": [
+        "iris approval ticket is B5939A."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the approval ticket for iris?",
+      "answer": "B5939A",
+      "rank": 1,
+      "hits": [
+        "iris approval ticket is B5939A.",
+        "iris rollback artifact is BE900F.",
+        "iris deployment region is 1A745B."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "iris authorization request",
+      "answer": "B5939A",
+      "rank": 3,
+      "hits": [
+        "iris rollback artifact is BE900F.",
+        "iris deployment region is 1A745B.",
+        "iris approval ticket is B5939A."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "iris incident channel",
+      "answer": "19C05A",
+      "rank": 1,
+      "hits": [
+        "iris incident channel is 19C05A."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the incident channel for iris?",
+      "answer": "19C05A",
+      "rank": 1,
+      "hits": [
+        "iris incident channel is 19C05A.",
+        "iris rollback artifact is BE900F.",
+        "iris deployment region is 1A745B."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "iris outage room",
+      "answer": "19C05A",
+      "rank": null,
+      "hits": [
+        "iris rollback artifact is BE900F.",
+        "iris deployment region is 1A745B.",
+        "iris approval ticket is B5939A."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "juniper approval ticket",
+      "answer": "02A40C",
+      "rank": 1,
+      "hits": [
+        "juniper approval ticket is 02A40C."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the approval ticket for juniper?",
+      "answer": "02A40C",
+      "rank": 1,
+      "hits": [
+        "juniper approval ticket is 02A40C.",
+        "juniper rollback artifact is F45876.",
+        "juniper incident channel is CF982E."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "juniper authorization request",
+      "answer": "02A40C",
+      "rank": null,
+      "hits": [
+        "juniper rollback artifact is F45876.",
+        "juniper incident channel is CF982E.",
+        "juniper deployment region is BFE996."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "dune rollback artifact",
+      "answer": "A286DA",
+      "rank": 1,
+      "hits": [
+        "dune rollback artifact is A286DA."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the rollback artifact for dune?",
+      "answer": "A286DA",
+      "rank": 1,
+      "hits": [
+        "dune rollback artifact is A286DA.",
+        "dune deployment region is CD9D53.",
+        "dune incident channel is 1FD7BB."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "dune revert package",
+      "answer": "A286DA",
+      "rank": null,
+      "hits": [
+        "dune deployment region is CD9D53.",
+        "dune incident channel is 1FD7BB.",
+        "dune approval ticket is 466BD3."
+      ]
+    },
+    {
+      "category": "exact",
+      "query": "ember deployment region",
+      "answer": "64A42A",
+      "rank": 1,
+      "hits": [
+        "ember deployment region is 64A42A."
+      ]
+    },
+    {
+      "category": "question",
+      "query": "What is the deployment region for ember?",
+      "answer": "64A42A",
+      "rank": 1,
+      "hits": [
+        "ember deployment region is 64A42A.",
+        "ember approval ticket is 4D44CB.",
+        "ember incident channel is 6B866E."
+      ]
+    },
+    {
+      "category": "synonym",
+      "query": "ember hosting zone",
+      "answer": "64A42A",
+      "rank": null,
+      "hits": [
+        "ember approval ticket is 4D44CB.",
+        "ember incident channel is 6B866E.",
+        "ember rollback artifact is 479E92."
+      ]
+    }
+  ]
+}

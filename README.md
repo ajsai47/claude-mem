@@ -220,6 +220,10 @@ curl -fsSL https://install.cmem.ai/openclaw.sh | bash
 
 The installer handles dependencies, plugin setup, AI provider configuration, worker startup, and optional real-time observation feeds to Telegram, Discord, Slack, and more. See the [OpenClaw Integration Guide](https://docs.claude-mem.ai/openclaw-integration) for details.
 
+#### NVIDIA NeMo Agent Toolkit
+
+The [Claude-Mem memory provider](integrations/nemo/README.md) adds local, project-scoped recall to NeMo Agent Toolkit 1.10. Try the offline tests or run the cross-session demo with Nemotron 3 Nano 4B.
+
 ## What You Get
 
 ### My Work: see what your agents did, and what waits on you
