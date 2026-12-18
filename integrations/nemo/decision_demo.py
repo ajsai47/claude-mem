@@ -38,8 +38,11 @@ async def run(url, out):
                 hits = await memory.search(query, user_id=USER)
                 if len(hits) != 1 or "decision-context" not in (hits[0].tags or []):
                     raise RuntimeError("Expected a single derived decision")
-                answer, usage = ask(url, query, [hits[0].memory])
-                results.append(dict(query=query, expected=expected, answer=answer,
+                # Explain the schema to the reader. The generic lookup prompt expects
+                # prose notes, while this provider returns a scoped field.
+                prompt = query + " Return the recorded field from this query's JSON result."
+                answer, usage = ask(url, prompt, [hits[0].memory])
+                results.append(dict(query=query, reader_query=prompt, expected=expected, answer=answer,
                                     evidence=json.loads(hits[0].memory), usage=usage))
     out.write_text(json.dumps(dict(records=records, results=results), indent=2))
     correct = sum(r["answer"] == r["expected"] for r in results)
