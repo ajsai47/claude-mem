@@ -4,7 +4,7 @@ from pathlib import Path
 
 targets = json.loads(Path("targets.json").read_text())
 answers = list(map(json.loads, Path("generation.jsonl").read_text().splitlines()))
-expected = {"sqlite", "mem0", "zep", "rrf", "cmem", "cmem_brief"}
+expected = {"sqlite", "mem0", "zep", "rrf", "cmem", "cmem_brief", "cmem_context"}
 if Path("previous.json").exists():
     expected.add("previous")
 assert {r["arm"] for r in answers} == expected

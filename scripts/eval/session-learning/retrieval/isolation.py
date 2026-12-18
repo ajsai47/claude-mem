@@ -37,12 +37,12 @@ if siblings:
         assert expected[f"{i:03}-current"] + "0" == expected[f"{i+1:03}-current"]
 
 
-def paired(other):
+def paired(other, policy="cmem"):
     # Resample siblings together. Every block has the same number of questions.
     groups = {}
     for q in sorted(gold):
         unit = int(q.split("-")[0]) // (2 if siblings else 1)
-        groups.setdefault(unit, []).append(answers["cmem"][q] - answers[other][q])
+        groups.setdefault(unit, []).append(answers[policy][q] - answers[other][q])
     rng = random.Random(17)
     values = [mean(g) for g in groups.values()]
     draws = sorted(sum(rng.choices(values, k=len(values))) * 100 / len(values) for _ in range(10000))
@@ -50,13 +50,23 @@ def paired(other):
                 interval=[round(draws[i], 2) for i in [249, 9749]])
 
 
+# Validate every projected source against the actual context, after generation.
+ids = list(docs)
+ranks = load("cmem")
+for q, lines in load("decision").items():
+    for line in lines:
+        record = json.loads(line)
+        sources = [ids[i - 1] for i in record["sources"]]
+        assert sources and set(sources) <= set(ranks[q][:3])
+        assert all(owners[k] == expected[q] for k in sources)
+        assert record["recorded"] in docs[sources[-1]]
 report = {}
 for arm, correct in answers.items():
     assert set(correct) == set(gold)
     state = ["current", "prior"] + (["earlier"] if siblings else [])
     complete = sum(all(correct[i + "-" + k] for k in state) for i in projects)
-    entry = dict(total=sum(correct.values()), complete=complete, paired=paired(arm))
-    if arm != "cmem_brief":
+    entry = dict(total=sum(correct.values()), complete=complete, paired=paired(arm), context_pair=paired(arm, "cmem_context"))
+    if arm not in ("cmem_brief", "cmem_context"):
         ranks = load(arm)
         assert set(ranks) == set(questions)
         wrong = {q: [k for k in ids[:3] if owners[k] != expected[q]] for q, ids in ranks.items()}

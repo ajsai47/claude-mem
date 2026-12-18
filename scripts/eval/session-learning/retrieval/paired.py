@@ -54,7 +54,7 @@ if synthetic:
         answers.setdefault(r["arm"], {})[r["id"]] = (
             r["answer"].casefold() == gold[r["id"]].casefold()
         )
-    for left in ("cmem", "cmem_brief", "rrf"):
+    for left in ("cmem", "cmem_brief", "cmem_context", "rrf"):
         for right in sorted(answers.keys() - {left}):
             compare(
                 "answer",

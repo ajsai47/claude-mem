@@ -2,6 +2,7 @@
 import { Database } from 'bun:sqlite';
 import { adaptiveRank } from '../../../../src/services/memory/adaptive';
 import { fuseByReciprocalRank } from '../../../../src/shared/reciprocal-rank-fusion';
+import { decisionContext } from '../../../../src/services/memory/decision-context';
 import { handoff } from '../../../../src/services/memory/handoff';
 
 const read = async <T>(name: string): Promise<Record<string, T>> => Bun.file(name + '.json').json();
@@ -29,6 +30,7 @@ const strategies: Record<string, Record<string, string[]>> = {
   cmem: {},
   dense: {},
   brief: {},
+  decision: {},
 };
 if (previous) strategies.previous = {};
 for (const [id, query] of Object.entries(questions)) {
@@ -61,6 +63,8 @@ for (const [id, query] of Object.entries(questions)) {
   }
   if (await Bun.file('targets.json').exists()) {
     const context = ranked.slice(0, 3);
+    const fact = decisionContext(context, query);
+    strategies.decision[id] = fact ? [fact] : [];
     strategies.brief[id] = handoff(context, query, 650);
   }
 }

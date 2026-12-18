@@ -16,6 +16,7 @@ ranks = {name: read(name) for name in ("sqlite", "mem0", "zep", "rrf", "cmem")}
 if Path("previous.json").exists():
     ranks["previous"] = read("previous")
 brief = read("brief")
+decision = read("decision")
 port = int(sys.argv[1])
 out = Path("generation.jsonl")
 done = (
@@ -29,6 +30,7 @@ with out.open("a") as f:
             name: [docs[k] for k in sorted(r[key][:3])] for name, r in ranks.items()
         }
         contexts["cmem_brief"] = brief[key] or contexts["cmem"]
+        contexts["cmem_context"] = decision[key] or contexts["cmem"]
         reuse = {}
         for arm, records in contexts.items():
             if (key, arm) in done:
