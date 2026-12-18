@@ -213,3 +213,35 @@ Use context_pair from isolation.json for the primary arm's paired
 intervals, which group sibling projects together. The older paired.json
 uses individual projects. The NeMo workflow smoke test is separate from
 these top-three comparisons, which exercise the core helpers directly.
+
+## Fifth cohort and prior decision context
+
+Set CMEM_BASELINE_DIR to a trusted checkout of f6aa7ff with dependencies
+installed, following the same setup as above. Use fresh directories for
+all five cohorts. The previous_context arm calls the prior checkout's
+ranking and field extraction functions on the same candidate lists.
+Previous is its raw ranking. Both paths use the unchanged model prompt.
+For the fifth directory with the same zep-search executable run
+
+```bash
+python "$root/returns.py" 13605676745940196307 > frozen.txt
+bash "$root/lane.sh"
+bash "$root/generate.sh" "$MODEL"
+python "$root/paired.py"
+python "$root/isolation.py"
+```
+
+The fifth generator creates 30 pairs of similarly named projects.
+All projects reuse at least one value. Overlapping subject names compete
+with the requested setting. Every project has four changes, two updates
+to a different setting, one declined change, and a failed then successful
+repair. Questions ask for current and prior values, a value two or three
+changes back, the latest ticket, and a repair. groups.json records which
+transition wordings were used and whether the latest value was reused.
+It is only for analysis after generation.
+
+Check context_pair in isolation.json for uncertainty. Both projections
+are checked against their own top three records. This verifies literal
+support and ownership. A value may match by coincidence when repeated,
+so also compare the final cited source with the specified source in
+labels.json. This is a stricter check than exact string accuracy.

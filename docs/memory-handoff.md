@@ -83,3 +83,20 @@ The selector requires an explicit matching subject and a consistent scope.
 Unknown phrasing, stale records and missing transitions can still cause
 mistakes. It only sees the supplied window. In particular it cannot prove
 that a newer record was omitted. Equal timestamps are not ordered by fiat.
+
+## Repeated deployments and overlapping settings
+
+The adaptive worker and NeMo decision context use source observations as
+revision identities. A return to a previously deployed value remains a
+distinct event. For example, after red → blue → red → green the value two
+changes back is blue. An exact longer subject in a question takes precedence
+over a shorter contained name, such as “gateway image fallback” over
+“gateway image”. Two unrelated subjects or disconnected histories can
+prevent a derived answer.
+
+The parser accepts additional replacement, movement and old/new field
+wording. If it encounters an unexplained later note about that setting,
+the selector can withhold the derived field and fall back to source
+records. This rule covers the candidate window only. Missed observations,
+unrecognized paraphrases and misleading source text can still produce an
+incorrect answer. Check the original observations before acting.
