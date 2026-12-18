@@ -19,7 +19,7 @@ import {
   recordAccountLink,
   __resetTelemetryOverrideForTests,
 } from '../../src/services/telemetry/consent';
-import { browserTelemetryDecision, buildInstallerOAuthStartBody, saveTelemetryAnswer, startInstallerOAuthPairing } from '../../src/npx-cli/commands/install';
+import { browserTelemetryDecision, buildInstallerOAuthStartBody, captureInstallCompleted, saveTelemetryAnswer, setInstallerSignupContext, startInstallerOAuthPairing } from '../../src/npx-cli/commands/install';
 import { accountLinkStatus } from '../../src/npx-cli/commands/telemetry';
 
 const INSTALL_SOURCE = readFileSync(join(import.meta.dir, '..', '..', 'src', 'npx-cli', 'commands', 'install.ts'), 'utf8');
@@ -97,6 +97,29 @@ describe('install id persistence', () => {
 });
 
 describe('install_id on CLI events', () => {
+  it('keeps the referral and setup episode when the person also opts in to linking this install', async () => {
+    const flow = randomUUID();
+    setInstallerSignupContext({ installState: 'fresh', webRef: 'kcnnjq6q' });
+    try {
+      await startInstallerOAuthPairing({ setupFlowId: flow });
+      agreeToLink();
+      await startInstallerOAuthPairing({ setupFlowId: flow });
+      await captureInstallCompleted({ is_update: false, outcome: 'ok' });
+      const starts = sent.filter(r => r.url.endsWith('/api/installer/oauth/start'));
+      const completed = sent.find(r => r.body.event === 'install_completed')!.body;
+      const install = completed.distinct_id as string;
+      expect(install).toMatch(UUID);
+      expect(completed.properties).toMatchObject({ install_id: install, is_update: false });
+      const common = { install_state: 'fresh', setup_flow_id: flow, web_ref: 'kcnnjq6q' };
+      expect(starts[0].body).toMatchObject(common);
+      expect(starts[0].body).not.toHaveProperty('install_id');
+      expect(starts[1].body).toMatchObject({ ...common, install_id: install });
+      expect(starts[1].url).not.toContain(install);
+    } finally {
+      setInstallerSignupContext({});
+    }
+  });
+
   it('rides on profile-less and person events alike, without changing their distinct ids', async () => {
     const installId = getOrCreateInstallId();
     const anonymousId = getOrCreateAnonymousDistinctId();
