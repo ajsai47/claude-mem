@@ -4,7 +4,11 @@ from pathlib import Path
 
 targets = json.loads(Path("targets.json").read_text())
 answers = list(map(json.loads, Path("generation.jsonl").read_text().splitlines()))
-assert len(answers) == len({(r["id"], r["arm"]) for r in answers}) == 1800
+expected = {"sqlite", "mem0", "zep", "rrf", "cmem", "cmem_brief"}
+if Path("previous.json").exists():
+    expected.add("previous")
+assert {r["arm"] for r in answers} == expected
+assert len(answers) == len({(r["id"], r["arm"]) for r in answers}) == len(targets) * len(expected)
 matrix = {}
 for row in answers:
     key = row["id"]

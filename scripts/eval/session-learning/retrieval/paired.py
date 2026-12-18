@@ -36,7 +36,7 @@ def compare(metric, left, right, differences):
 
 
 for left in ("cmem", "rrf"):
-    for arm in ("sqlite", "mem0", "zep", "rrf", "dense"):
+    for arm in sorted(next(iter(rows.values())).keys() - {"type", "cmem"}):
         if arm == left:
             continue
         for i, k in enumerate((1, 3, 10)):

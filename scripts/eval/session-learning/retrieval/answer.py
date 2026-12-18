@@ -13,6 +13,8 @@ def read(name):
 queries = read("questions")
 docs = read("documents")
 ranks = {name: read(name) for name in ("sqlite", "mem0", "zep", "rrf", "cmem")}
+if Path("previous.json").exists():
+    ranks["previous"] = read("previous")
 brief = read("brief")
 port = int(sys.argv[1])
 out = Path("generation.jsonl")

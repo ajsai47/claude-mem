@@ -12,7 +12,10 @@ labels = load("labels")
 docs = load("documents")
 scores = {}
 rows = {}
-for arm in ("sqlite", "rrf", "cmem", "mem0", "zep", "dense"):
+arms = ["sqlite", "rrf", "cmem", "mem0", "zep", "dense"]
+if Path("previous.json").exists():
+    arms.append("previous")
+for arm in arms:
     ranked = load(arm)
     assert ranked.keys() == labels.keys()
     scores[arm] = {}

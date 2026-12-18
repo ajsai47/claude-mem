@@ -9,6 +9,11 @@ const docs = await read<string>('documents'),
   questions = await read<string>('questions');
 const vectors = await read<number[]>('documents.vec'),
   qvectors = await read<number[]>('questions.vec');
+// Optional frozen checkout for a paired comparison with the previous policy.
+const baseline = process.env.CMEM_BASELINE_DIR;
+const previous: typeof adaptiveRank | undefined = baseline
+  ? (await import(baseline + '/src/services/memory/adaptive.ts')).adaptiveRank
+  : undefined;
 const ids = Object.keys(docs);
 const db = new Database(':memory:');
 db.run('CREATE VIRTUAL TABLE corpus USING fts5(body)');
@@ -25,6 +30,7 @@ const strategies: Record<string, Record<string, string[]>> = {
   dense: {},
   brief: {},
 };
+if (previous) strategies.previous = {};
 for (const [id, query] of Object.entries(questions)) {
   const terms = [...new Set(query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])];
   const keyword = (top.all(terms.map((t) => '"' + t + '"').join(' OR ')) as { rowid: number }[]).map(
@@ -41,6 +47,9 @@ for (const [id, query] of Object.entries(questions)) {
     .sort((a, b) => b.score - a.score)
     .slice(0, 100)
     .map((x) => x.row);
+  if (previous) {
+    strategies.previous[id] = previous(query, semantic, keyword).slice(0, 10).map(x => ids[x.id - 1]);
+  }
   const ranked = adaptiveRank(query, semantic, keyword);
   for (const [key, list] of Object.entries({
     cmem: ranked,
