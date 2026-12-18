@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude-Mem · Can the next session finish the job?</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f6f5ef;color:#162e2a;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:42px 4%}header{border-top:4px solid #0a635a;padding-top:20px}
+small,th{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.035em;text-transform:uppercase}
+h1{font:500 clamp(32px,5vw,58px)/1.06 Georgia;margin:20px 0}h2{margin:32px 0 12px;font-size:22px}p{max-width:840px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;background:white;font-variant-numeric:tabular-nums}
+td,th{padding:10px;text-align:center;border-bottom:1px solid #dee4df}th{background:#163f39;color:white}
+td:first-child,th:first-child{white-space:nowrap;text-align:left}tr.chosen td:first-child{box-shadow:inset 4px 0 #db773a}
+button{display:block;font:inherit;color:inherit;border:none;background:none;cursor:pointer;text-align:left;text-decoration:underline}
+select{padding:10px;margin:4px;font:inherit;max-width:100%;background:white;border:1px solid #7a8b82;border-radius:5px}
+section,details{background:white;border:1px solid #e2e3dc;margin-top:16px;padding:20px;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;background:#eff3ee;padding:12px;font:14px/1.6 ui-monospace,monospace}
+.good{color:#006650}.bad{color:#a44115}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+summary{cursor:pointer;font-weight:600}label{display:inline-block}footer{font-size:14px;margin-top:30px;color:#3b534f}
+@media(max-width:630px){.grid{display:block}main{padding:22px 4%}td,th{padding:8px}}
+</style>
+<main><header><small>Claude-Mem · Engineering evaluation / Nemotron 3 Nano 4B</small>
+<h1>Can the next session finish the job?</h1>
+<p>Four simulated release histories. Each includes a failed retry, an approved switch, a rejected proposal and a later distraction. A fresh model must recover the right decision and propose a safe retry.</p></header>
+<h2>What survived across sessions?</h2>
+<div class="grid" id="findings"></div>
+<p id="counts"></p><div class="scroll"><table><thead><tr><th>Context source</th><th>Active</th><th>Prior</th><th>Both¹</th><th>Why</th><th>Ticket</th><th>Fix</th><th>Plan</th><th>Abstain</th><th>All /28</th><th>Input²</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p>Each task is scored out of four. Click a row name to inspect its answers. ¹ Both counts projects with correct active and prior answers. It adds no points to the total. ² Mean answer-stage prompt tokens, excluding capture, embeddings and evidence extraction.</p>
+<h2>Inspect a handoff</h2>
+<label>Project <select id="project"></select></label><label>Task <select id="task"></select></label><label>Context <select id="arm"></select></label>
+<section><small id="status"></small><p id="ask"></p><div class="grid"><div>Expected<pre id="target"></pre></div><div>Nemotron returned<pre id="answer"></pre></div></div><div id="reason"></div></section>
+<details open><summary>Records supplied to the fresh chat</summary><div id="records"></div></details>
+<details><summary>Original simulated commands and results</summary><div id="raw"></div></details>
+<details><summary>Original Claude-Mem observer output for this project</summary><div id="captures"></div></details>
+<footer><b>Read these as diagnostic cases.</b> Four synthetic projects share one structure. Model calls use fixed queries, chronological records and temperature zero. A plan passes a simulated gate only with the active channel, matching change ticket and exact prerequisite. No shell command runs. Other answers require a case-insensitive exact match. CMEM uses local lexical search or project histories. Mem0 uses Qdrant, BGE small English embeddings and optional extraction by Nemotron, without spaCy. The evidence experiment checks for literal quotes in a source. A quote can still be misclassified. These results do not establish a best provider.</footer></main>
+<script>
+const data=/*REPORT*/;
+const el=id=>document.getElementById(id);
+function add(parent,tag,text){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
+const arms=Object.keys(data.summary);
+const best=arms.reduce((a,b)=>data.summary[a].total>=data.summary[b].total?a:b);
+add(el('findings'),'section','Decision history · With all captured observations, the model recovered both the current and prior channel for '+data.summary.captured.paired+'/4 projects. With search alone it did so for '+data.summary.search.paired+'/4.');
+add(el('findings'),'section','Overall · '+data.labels[best]+' scored '+data.summary[best].total+'/28. Full captured history scored '+data.summary.captured.total+'/28, with '+data.summary.captured.handoff+'/4 retry plans passing the simulated gate.');
+for(const [id,values] of Object.entries({project:data.projects,task:data.tasks,arm:arms})){
+  for(const item of values)add(el(id),'option',data.labels[item]||item).value=item;
+  el(id).onchange=render
+}
+el('task').value='handoff';el('arm').value='captured';
+el('counts').textContent=data.captures.filter(x=>x.rows.length).length+' of 20 simulated tool results produced observations. '+data.rows.length+' fresh answers across '+arms.length+' context strategies.';
+for(const arm of arms){
+  const row=add(el('scores'),'tr',''); row.id='row-'+arm;
+  add(add(row,'td',''),'button',data.labels[arm]).onclick=()=>{el('arm').value=arm;render()};
+  for(const key of [...data.tasks.slice(0,2),'paired',...data.tasks.slice(2),'total','mean_input']){
+    const n=data.summary[arm][key],cell=add(row,'td',n);
+    if(data.tasks.includes(key)||key==='paired')cell.style.background='rgba(35,151,113,'+(n*.065)+')';
+    if(key==='total')cell.style.fontWeight=700
+  }
+}
+function render(){
+  const r=data.rows.find(r=>['project','task','arm'].every(k=>r[k]===el(k).value));
+  for(const arm of arms)el('row-'+arm).className=r.arm===arm?'chosen':'';
+  for(const id of ['ask','target','answer'])el(id).textContent=r[id];
+  el('status').className=r.correct?'good':'bad';el('status').textContent=(r.correct?'Pass':'Miss')+' · '+(r.gate||'exact match')+' · '+r.tokens+' input tokens';
+  el('reason').textContent=r.task==='decision'&&!r.correct&&r.answer.toLowerCase().includes(r.target.toLowerCase())?'The expected phrase is present with additional text. Strict scoring counts this as a miss.':'';
+  el('records').replaceChildren();el('captures').replaceChildren();
+  for(const text of r.records.length?r.records:['No records supplied'])add(el('records'),'pre',text);
+  el('raw').replaceChildren();
+  for(const text of data.raw[r.project])add(el('raw'),'pre',text);
+  for(const c of data.captures.filter(c=>c.project===r.project))add(el('captures'),'pre',JSON.stringify(c.rows,null,2))
+}
+render();
+</script></html>
