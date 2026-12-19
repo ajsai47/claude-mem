@@ -1,0 +1,6 @@
+{
+  "project": "retention",
+  "rules": [
+    {"key": "churn", "table": "acme.sales.customers", "id": 9, "created_at_epoch": 1700000000002, "summary": "Exclude trials from churn."}
+  ]
+}

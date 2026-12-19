@@ -1,0 +1,10 @@
+{
+  "project": "retention",
+  "totalObservations": 3,
+  "observations": [
+    {"id": 7, "project": "retention", "type": "decision", "created_at_epoch": 1700000000001, "narrative": "Include trials.", "memory_session_id": "session-a"},
+    {"id": 9, "project": "retention", "type": "decision", "created_at_epoch": 1700000000002, "narrative": "Exclude trials. Private notes.", "memory_session_id": "session-b"},
+    {"id": 10, "project": "retention", "type": "decision", "created_at_epoch": 1700000000003, "narrative": "Rejected proposal to count trials twice."}
+  ],
+  "prompts": [{"prompt_text": "Private prompt"}]
+}

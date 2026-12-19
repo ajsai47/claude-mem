@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "claude-mem-unity-ontology"
+version = "0.1.0.dev0"
+requires-python = ">=3.11"
+dependencies = ["unitycatalog-knowledge==0.1.0.dev0"]
+
+[project.entry-points."unitycatalog.knowledge.connectors"]
+decision_memory = "decision_memory:DecisionMemory"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/decision_memory"]
