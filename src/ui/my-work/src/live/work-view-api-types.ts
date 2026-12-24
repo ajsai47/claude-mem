@@ -4,6 +4,9 @@
 import type { FocusAreaStatus, SubFocusDecidedBy } from '../../../../services/work-view/my-focus.mjs'
 import type { SavedRule } from '../../../../services/work-view/my-rules.mjs'
 import type { ProgressState } from '../../../../services/work-view/progress-states.mjs'
+import type { FixReceipt } from '../../../../shared/fix-receipt.ts'
+
+export type { FixReceipt }
 
 /** One image ref, as src/shared/media-contract.ts MediaAttachmentRef defines it. Restated because My Work's tsconfig
  * (erasableSyntaxOnly) cannot load that file; src/services/work-view/overview.ts fails the root typecheck if they differ. */
@@ -347,6 +350,8 @@ export interface WorkViewSnapshot {
   refresh?: WorkViewRefresh | null
   /** Every open judge suggestion; each is also on its conversation's request as `suggestion`. Older workers leave it out. */
   suggestions?: WorkViewRequestSuggestion[]
+  /** Distilled runtime fix receipts from the Pinpoint bridge. Older workers leave it out. */
+  fixReceipts?: FixReceipt[]
 }
 
 /** Shared display facts are readable before this installation enables new writes. */
