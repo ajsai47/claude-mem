@@ -6,21 +6,27 @@ import { notifyNotion } from '../integrations/NotionExporter.js';
 import { DEFAULT_PLATFORM_SOURCE, normalizePlatformSource } from '../../shared/platform-source.js';
 import { retainTextHeadTail } from '../../shared/text-truncation.js';
 import { LOOKUP_ONLY_ALTERNATIVE_FINGERPRINT_KEY } from '../../shared/memory-save-replay.js';
+import { emitContextInvalidation } from '../../shared/context-invalidation.js';
 
 export interface SaveMemoryInput {
   text: string;
   title?: string;
   project?: string;
   metadata?: Record<string, unknown>;
+  cwd?: string;
 }
 
 /** Shared by explicit MCP notes and the opt-in file bridge; no LLM call. */
 export function saveMemory(dbManager: DatabaseManager, defaultProject: string, input: SaveMemoryInput) {
   const persist = () => persistMemory(dbManager, defaultProject, input);
   // Take the write lock BEFORE the replay lookup, including across processes.
-  return typeof input.metadata?.sourceFingerprint === 'string'
+  const result = typeof input.metadata?.sourceFingerprint === 'string'
     ? dbManager.getConnection().transaction(persist).immediate()
     : persist();
+  if (!result.duplicate) {
+    emitContextInvalidation({ projects: [result.project] }, 'saveMemory', 'removal');
+  }
+  return result;
 }
 
 function persistMemory(dbManager: DatabaseManager, defaultProject: string, input: SaveMemoryInput) {

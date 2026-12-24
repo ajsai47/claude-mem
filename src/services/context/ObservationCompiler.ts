@@ -92,6 +92,7 @@ export function queryObservationsMulti(
     limit: poolSize(config.totalObservationCount, alpha),
     platformSource,
     projects,
+    includeManualSaves: true,
     excludeSubagents: config.mainAgentOnly,
     withReinforcementDates: alpha > 0,
   });
