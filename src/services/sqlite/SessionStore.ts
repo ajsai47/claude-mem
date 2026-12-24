@@ -73,6 +73,7 @@ import {
   type CanonicalMutation,
 } from '../sync/CanonicalContent.js';
 import { CONCEPT_ARRAY_JSON_SQL } from './concept-array-sql.js';
+import type { LivingArchitectureMap } from '../architecture/living-architecture-map.js';
 
 // A Telegram send normally completes in seconds. A five-minute lease absorbs
 // a slow request while allowing a later SessionEnd delivery to recover work
@@ -376,6 +377,7 @@ export class SessionStore {
     this.ensureObservationFileIndex();
     this.ensureHistoryReplayReceiptsTable();
     this.ensurePrivatePromptTurnsTable();
+    this.ensureLivingArchitectureMapsTable();
     ensureMediaSchema(this.db);
   }
 
@@ -420,6 +422,91 @@ export class SessionStore {
         END`);
       this.db.prepare('INSERT OR IGNORE INTO schema_versions (version, applied_at) VALUES (?, ?)').run(77, new Date().toISOString());
     }).immediate();
+  }
+
+  /**
+   * v78: per-project Living Architecture Map cache persisted alongside observations.
+   * Stores the deduplicated runtime call paths, source SHA-256 hashes, commit SHA,
+   * and verified fix invariants for SessionStart injection.
+   */
+  private ensureLivingArchitectureMapsTable(): void {
+    this.db.transaction(() => {
+      this.db.run(`CREATE TABLE IF NOT EXISTS living_architecture_maps (
+        project TEXT PRIMARY KEY,
+        repo_dir TEXT,
+        map_json TEXT NOT NULL,
+        updated_at_epoch INTEGER NOT NULL
+      )`);
+      this.db.prepare('INSERT OR IGNORE INTO schema_versions (version, applied_at) VALUES (?, ?)').run(78, new Date().toISOString());
+    }).immediate();
+  }
+
+  getLivingArchitectureMap(project: string): {
+    map: LivingArchitectureMap;
+    repoDir?: string;
+    updatedAtEpoch: number;
+  } | null {
+    const trimmed = project.trim();
+    if (!trimmed) return null;
+    const row = this.db.prepare(`
+      SELECT project, repo_dir, map_json, updated_at_epoch
+      FROM living_architecture_maps
+      WHERE project = ? COLLATE NOCASE
+      ORDER BY CASE WHEN project = ? THEN 0 ELSE 1 END, updated_at_epoch DESC
+      LIMIT 1
+    `).get(trimmed, trimmed) as {
+      project: string;
+      repo_dir: string | null;
+      map_json: string;
+      updated_at_epoch: number;
+    } | undefined;
+    if (!row) return null;
+    try {
+      const parsed = JSON.parse(row.map_json) as LivingArchitectureMap;
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.entries)) {
+        return null;
+      }
+      return {
+        map: parsed,
+        ...(row.repo_dir ? { repoDir: row.repo_dir } : {}),
+        updatedAtEpoch: row.updated_at_epoch,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  getLivingArchitectureMapForProjects(projects: readonly string[]): {
+    map: LivingArchitectureMap;
+    repoDir?: string;
+    updatedAtEpoch: number;
+  } | null {
+    // Check primary project (last element) first, then remaining keys in reverse order
+    for (let i = projects.length - 1; i >= 0; i--) {
+      const project = projects[i];
+      if (!project) continue;
+      const found = this.getLivingArchitectureMap(project);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  upsertLivingArchitectureMap(
+    project: string,
+    map: LivingArchitectureMap,
+    repoDir?: string,
+  ): void {
+    const trimmed = project.trim();
+    if (!trimmed) return;
+    const nowEpoch = Date.now();
+    this.db.prepare(`
+      INSERT INTO living_architecture_maps (project, repo_dir, map_json, updated_at_epoch)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(project) DO UPDATE SET
+        repo_dir = COALESCE(excluded.repo_dir, living_architecture_maps.repo_dir),
+        map_json = excluded.map_json,
+        updated_at_epoch = excluded.updated_at_epoch
+    `).run(trimmed, repoDir ?? null, JSON.stringify(map), nowEpoch);
   }
 
   /**

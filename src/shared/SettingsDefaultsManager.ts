@@ -550,6 +550,10 @@ export interface SettingsDefaults {
   CLAUDE_MEM_AUTO_UPDATE: string;
   CLAUDE_MEM_AUTO_UPDATE_PROMOTED_RELEASE_URL: string;
   CLAUDE_MEM_PROJECT_NAME_SOURCE: string;
+  CLAUDE_MEM_PINPOINT_BRIDGE_ENABLED: string;
+  CLAUDE_MEM_PINPOINT_BRIDGE_SKIP_OBSERVER: string;
+  CLAUDE_MEM_PINPOINT_BRIDGE_MAX_CHARS: string;
+  CLAUDE_MEM_LIVING_MAP_MAX_TOKENS: string;
 }
 
 export class SettingsDefaultsManager {
@@ -905,6 +909,10 @@ export class SettingsDefaultsManager {
     CLAUDE_MEM_AUTO_UPDATE: 'true',                         // only 'true' (any case) is on; 'false' or any other value = never check for or install an update
     CLAUDE_MEM_AUTO_UPDATE_PROMOTED_RELEASE_URL: '',        // Empty = the built-in release switch (DEFAULT_PROMOTED_RELEASE_URL in src/services/auto-update/auto-update-check.ts), so a saved settings.json never pins it; tests and the sandbox run point it at a local server or a file:// path in settings.json, since the updater never reads its environment variable
     CLAUDE_MEM_PROJECT_NAME_SOURCE: 'path',                 // 'path' (default) = folder/git-root basename; 'git-remote' = stable org/repo slug from the git `origin` URL (survives directory renames). Opt-in; default preserves existing behavior.
+    CLAUDE_MEM_PINPOINT_BRIDGE_ENABLED: 'false',            // Opt-in Pinpoint runtime trace bridge (off by default).
+    CLAUDE_MEM_PINPOINT_BRIDGE_SKIP_OBSERVER: 'false',      // Opt-in: skip passive observer LLM capture on sessions with .pinpoint/traces.jsonl when Pinpoint bridge is enabled.
+    CLAUDE_MEM_PINPOINT_BRIDGE_MAX_CHARS: '1500',           // Hard character cap for scrubbed Pinpoint bridge summaries.
+    CLAUDE_MEM_LIVING_MAP_MAX_TOKENS: '800',                // Token budget (~3200 chars) for Living Architecture Map injected at SessionStart.
   };
 
   static getAllDefaults(): SettingsDefaults {

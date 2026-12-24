@@ -56,6 +56,10 @@ import { teamBriefReserveChars } from '../../../../shared/teambrain.js';
 import { ProgressiveMemorySearch } from '../../ProgressiveMemorySearch.js';
 import { progressiveSearchToolResult, progressiveSearchToolError, type ProgressiveSearchInput } from '../../../../shared/progressive-search.js';
 import { parseProjectList } from '../../../../shared/project-list.js';
+import {
+  detectMapStaleness,
+  formatLivingArchitectureMapMarkdown,
+} from '../../../architecture/living-architecture-map.js';
 
 const ONBOARDING_EXPLAINER_PATH: string = path.resolve(__dirname, '../skills', RUNTIME_SKILLS.howItWorks, 'onboarding-explainer.md');
 
@@ -581,9 +585,39 @@ export class SearchRoutes extends BaseRouteHandler {
     reserveChars?: number;
   }): Promise<ContextInjectRender> {
     const { projects, platformSource, forHuman, full } = request;
-    // Health banners change with time, and a prior reply is chosen for the
-    // session that asked: a block that may carry either is served live only.
-    const cacheable = !request.includePriorMessage && observerHealthWarning(false) === '';
+    const settings = this.getCachedSettings();
+    const sessionStore = this.searchManager.getSessionStore();
+
+    let livingArchitectureMapSection = '';
+    if (!forHuman && typeof sessionStore.getLivingArchitectureMapForProjects === 'function') {
+      const mapRecord = sessionStore.getLivingArchitectureMapForProjects(projects);
+      if (mapRecord) {
+        const effectiveRepoDir = request.cwd && !request.cwd.startsWith('/context/') && fs.existsSync(request.cwd)
+          ? request.cwd
+          : (mapRecord.repoDir && fs.existsSync(mapRecord.repoDir) ? mapRecord.repoDir : undefined);
+        const staleness = effectiveRepoDir && fs.existsSync(effectiveRepoDir)
+          ? detectMapStaleness(mapRecord.map, effectiveRepoDir)
+          : undefined;
+        const rawMaxTokens = Number.parseInt(
+          String(process.env.CLAUDE_MEM_LIVING_MAP_MAX_TOKENS ?? settings.CLAUDE_MEM_LIVING_MAP_MAX_TOKENS ?? '800'),
+          10,
+        );
+        const maxTokens = Number.isFinite(rawMaxTokens) && rawMaxTokens > 0 ? rawMaxTokens : 800;
+        livingArchitectureMapSection = formatLivingArchitectureMapMarkdown(
+          mapRecord.map,
+          maxTokens * 4,
+          staleness,
+        );
+      }
+    }
+
+    // Health banners change with time, a prior reply is chosen for the session
+    // that asked, and a Living Architecture Map checks live file hashes against cwd:
+    // blocks carrying any of those are served live only.
+    const cacheable =
+      !request.includePriorMessage &&
+      observerHealthWarning(false) === '' &&
+      livingArchitectureMapSection === '';
 
     // The agent's open to-do lists and working state go in every answer this
     // route gives a session, the welcome hint included: in the memory block
@@ -591,7 +625,6 @@ export class SearchRoutes extends BaseRouteHandler {
     // the welcome hint. The terminal preview is for the human and goes without
     // them, and so does a session whose host turned work state off
     // (CLAUDE_MEM_WORK_STATE_ENABLED=false, #4606).
-    const settings = this.getCachedSettings();
     const workStateEnabled = isWorkStateEnabled(
       process.env.CLAUDE_MEM_WORK_STATE_ENABLED ?? settings.CLAUDE_MEM_WORK_STATE_ENABLED,
     );
@@ -607,8 +640,7 @@ export class SearchRoutes extends BaseRouteHandler {
     // settings cache TTL.
     const hintEnabledRaw = process.env.CLAUDE_MEM_WELCOME_HINT_ENABLED ?? settings.CLAUDE_MEM_WELCOME_HINT_ENABLED;
     const hintEnabled = String(hintEnabledRaw ?? '').toLowerCase() === 'true';
-    if (hintEnabled && !full) {
-      const sessionStore = this.searchManager.getSessionStore();
+    if (hintEnabled && !full && livingArchitectureMapSection === '') {
       // Memoized: skips the COUNT(*) query once any project in the set has
       // observations. Hot-path: PostToolUse fires after every Read/Edit.
       if (!await this.projectsHaveObservations(sessionStore, projects, platformSource)) {
@@ -640,6 +672,7 @@ export class SearchRoutes extends BaseRouteHandler {
       ...(platformSource ? { platformSource } : {}),
       full,
       workStateSection,
+      ...(livingArchitectureMapSection ? { livingArchitectureMapSection } : {}),
       // Room for what the hook adds ahead of this body once the install is in
       // a team (the TeamBrain brief). Env first, as the hook reads it.
       reserveChars: (request.reserveChars ?? 0) + teamBriefReserveChars({

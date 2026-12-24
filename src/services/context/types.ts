@@ -32,6 +32,11 @@ export interface ContextInput {
    */
   workStateSection?: string;
   /**
+   * Living Architecture Map markdown section, placed in the agent block
+   * under its header and measured inside the delivery budget.
+   */
+  livingArchitectureMapSection?: string;
+  /**
    * Render the header time as a placeholder that `fillContextPlaceholders`
    * fills at read time, so the block can be cached (shared/context-cache.ts).
    * The fitter's limit shrinks by what the placeholder can grow by.

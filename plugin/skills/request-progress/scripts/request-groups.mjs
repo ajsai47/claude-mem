@@ -31,6 +31,7 @@ var init_expand_home = __esm({
 });
 
 // src/shared/hook-constants.ts
+import { join as join2 } from "path";
 function hookProcessOverheadMs(platform = process.platform) {
   return platform === "win32" ? 8e3 : 5e3;
 }
@@ -40,7 +41,7 @@ function defaultSessionInitRequestTimeoutMs(platform = process.platform) {
 function getTimeout(baseTimeout) {
   return process.platform === "win32" ? Math.round(baseTimeout * HOOK_TIMEOUTS.WINDOWS_MULTIPLIER) : baseTimeout;
 }
-var SESSION_INIT_HOOK_CAP_MS, HOOK_TIMEOUTS;
+var SESSION_INIT_HOOK_CAP_MS, HOOK_TIMEOUTS, PINPOINT_TRACES_REL_PATH;
 var init_hook_constants = __esm({
   "src/shared/hook-constants.ts"() {
     "use strict";
@@ -67,6 +68,7 @@ var init_hook_constants = __esm({
       // PowerShell process enumeration (10s - typically completes in <1s)
       WINDOWS_MULTIPLIER: 1.5
     };
+    PINPOINT_TRACES_REL_PATH = join2(".pinpoint", "traces.jsonl");
   }
 });
 
@@ -74,12 +76,12 @@ var init_hook_constants = __esm({
 import { createHash } from "crypto";
 import { existsSync, readFileSync } from "fs";
 import { homedir as homedir2 } from "os";
-import { join as join2, resolve, win32 } from "path";
+import { join as join3, resolve, win32 } from "path";
 function defaultDataDir() {
-  return process.env.CLAUDE_MEM_DATA_DIR || join2(homedir2(), ".claude-mem");
+  return process.env.CLAUDE_MEM_DATA_DIR || join3(homedir2(), ".claude-mem");
 }
 function readSettings(dataDir) {
-  const settingsPath = join2(expandHome(dataDir), "settings.json");
+  const settingsPath = join3(expandHome(dataDir), "settings.json");
   if (!existsSync(settingsPath)) return null;
   try {
     const document = JSON.parse(readFileSync(settingsPath, "utf8").replace(/^\uFEFF/, ""));
@@ -173,7 +175,7 @@ import {
   writeSync
 } from "fs";
 import { randomBytes } from "crypto";
-import { basename, dirname, join as join3, resolve as resolve2 } from "path";
+import { basename, dirname, join as join4, resolve as resolve2 } from "path";
 function stripUtf8Bom(raw) {
   return raw.replace(/^\uFEFF/, "");
 }
@@ -195,7 +197,7 @@ function physicalPathOf(filePath) {
     if (err.code !== "ENOENT") throw err;
     const parent = dirname(filePath);
     if (parent === filePath) return filePath;
-    return join3(physicalPathOf(parent), basename(filePath));
+    return join4(physicalPathOf(parent), basename(filePath));
   }
 }
 function resolveSymlinkWriteTarget(filePath) {
@@ -250,7 +252,7 @@ function writeBufferAtomic(filepath, payload, options = {}) {
   ensureDirectoryExists(dirname(resolved));
   const dir = dirname(resolved);
   const base = basename(resolved);
-  const tmpPath = join3(dir, `.${base}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`);
+  const tmpPath = join4(dir, `.${base}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`);
   let mode = options.mode;
   if (mode === void 0) {
     try {
@@ -413,13 +415,13 @@ var init_settings_document = __esm({
 // src/shared/data-dir.ts
 import { existsSync as existsSync4 } from "fs";
 import { homedir as homedir3 } from "os";
-import { join as join4 } from "path";
+import { join as join5 } from "path";
 function resolveDataDir() {
   if (process.env.CLAUDE_MEM_DATA_DIR) {
     return expandHome(process.env.CLAUDE_MEM_DATA_DIR);
   }
-  const defaultDataDir2 = join4(homedir3(), ".claude-mem");
-  const settingsPath = join4(defaultDataDir2, "settings.json");
+  const defaultDataDir2 = join5(homedir3(), ".claude-mem");
+  const settingsPath = join5(defaultDataDir2, "settings.json");
   try {
     if (existsSync4(settingsPath)) {
       const raw = readJsonFileWithBom(settingsPath);
@@ -443,7 +445,7 @@ var init_data_dir = __esm({
 });
 
 // src/shared/paths.ts
-import { join as join5, dirname as dirname2, basename as basename2 } from "path";
+import { join as join6, dirname as dirname2, basename as basename2 } from "path";
 import { homedir as homedir4 } from "os";
 import { fileURLToPath } from "url";
 function getDirname() {
@@ -462,42 +464,42 @@ var init_paths = __esm({
     init_data_dir();
     _dirname = getDirname();
     DATA_DIR = resolveDataDir();
-    DEFAULT_CLAUDE_CONFIG_DIR = join5(homedir4(), ".claude");
+    DEFAULT_CLAUDE_CONFIG_DIR = join6(homedir4(), ".claude");
     CLAUDE_CONFIG_DIR = process.env.CLAUDE_CONFIG_DIR || DEFAULT_CLAUDE_CONFIG_DIR;
-    MARKETPLACE_ROOT = join5(CLAUDE_CONFIG_DIR, "plugins", "marketplaces", "thedotmack");
-    LOGS_DIR = join5(DATA_DIR, "logs");
-    USER_SETTINGS_PATH = join5(DATA_DIR, "settings.json");
+    MARKETPLACE_ROOT = join6(CLAUDE_CONFIG_DIR, "plugins", "marketplaces", "thedotmack");
+    LOGS_DIR = join6(DATA_DIR, "logs");
+    USER_SETTINGS_PATH = join6(DATA_DIR, "settings.json");
     DB_FILENAME = "claude-mem.db";
-    DB_PATH = join5(DATA_DIR, DB_FILENAME);
-    OBSERVER_SESSIONS_DIR = join5(DATA_DIR, "observer-sessions");
+    DB_PATH = join6(DATA_DIR, DB_FILENAME);
+    OBSERVER_SESSIONS_DIR = join6(DATA_DIR, "observer-sessions");
     OBSERVER_SESSIONS_PROJECT = basename2(OBSERVER_SESSIONS_DIR);
     paths = {
       dataDir: () => DATA_DIR,
-      workerPid: () => join5(DATA_DIR, "worker.pid"),
-      workerHeartbeat: () => join5(DATA_DIR, "worker-heartbeat.json"),
+      workerPid: () => join6(DATA_DIR, "worker.pid"),
+      workerHeartbeat: () => join6(DATA_DIR, "worker-heartbeat.json"),
       // Phase 1b: identifier renamed to `server*`; the on-disk file basenames
       // remain `.server-beta.*` so existing installations keep finding their
       // pid/port/runtime state. Plan §1d will migrate the basenames.
-      serverPid: () => join5(DATA_DIR, ".server-beta.pid"),
-      serverPort: () => join5(DATA_DIR, ".server-beta.port"),
-      serverRuntime: () => join5(DATA_DIR, ".server-beta.runtime.json"),
-      settings: () => join5(DATA_DIR, "settings.json"),
-      database: () => join5(DATA_DIR, DB_FILENAME),
+      serverPid: () => join6(DATA_DIR, ".server-beta.pid"),
+      serverPort: () => join6(DATA_DIR, ".server-beta.port"),
+      serverRuntime: () => join6(DATA_DIR, ".server-beta.runtime.json"),
+      settings: () => join6(DATA_DIR, "settings.json"),
+      database: () => join6(DATA_DIR, DB_FILENAME),
       // Automatic snapshot target (BackupManager). Nested under backups/auto so
       // the manager's retention sweep never touches the legacy one-off backups
       // that live directly in backups/.
-      backups: () => join5(DATA_DIR, "backups", "auto"),
+      backups: () => join6(DATA_DIR, "backups", "auto"),
       // A restore staged by `npx claude-mem restore`, applied by the next worker
       // boot before it opens the database, and the outcome of the last one.
-      pendingRestore: () => join5(DATA_DIR, "backups", "restore-pending.json"),
-      lastRestore: () => join5(DATA_DIR, "backups", "last-restore.json"),
-      chroma: () => join5(DATA_DIR, "chroma"),
-      combinedCerts: () => join5(DATA_DIR, "combined_certs.pem"),
-      transcriptsConfig: () => join5(DATA_DIR, "transcript-watch.json"),
-      transcriptsState: () => join5(DATA_DIR, "transcript-watch-state.json"),
-      corpora: () => join5(DATA_DIR, "corpora"),
-      supervisorRegistry: () => join5(DATA_DIR, "supervisor.json"),
-      envFile: () => join5(DATA_DIR, ".env"),
+      pendingRestore: () => join6(DATA_DIR, "backups", "restore-pending.json"),
+      lastRestore: () => join6(DATA_DIR, "backups", "last-restore.json"),
+      chroma: () => join6(DATA_DIR, "chroma"),
+      combinedCerts: () => join6(DATA_DIR, "combined_certs.pem"),
+      transcriptsConfig: () => join6(DATA_DIR, "transcript-watch.json"),
+      transcriptsState: () => join6(DATA_DIR, "transcript-watch-state.json"),
+      corpora: () => join6(DATA_DIR, "corpora"),
+      supervisorRegistry: () => join6(DATA_DIR, "supervisor.json"),
+      envFile: () => join6(DATA_DIR, ".env"),
       logsDir: () => LOGS_DIR
     };
   }
@@ -505,7 +507,7 @@ var init_paths = __esm({
 
 // src/utils/logger.ts
 import { closeSync as closeSync2, existsSync as existsSync5, fstatSync, mkdirSync as mkdirSync2, openSync as openSync2, statSync as statSync2, writeSync as writeSync2 } from "fs";
-import { dirname as dirname3, join as join6 } from "path";
+import { dirname as dirname3, join as join7 } from "path";
 function escapeLineBreaks(value) {
   return value.replace(/\r/g, "\\r").replace(/\n/g, "\\n");
 }
@@ -551,7 +553,7 @@ var init_logger = __esm({
           if (!existsSync5(logsDir)) {
             mkdirSync2(logsDir, { recursive: true });
           }
-          this.logFilePath = join6(logsDir, `claude-mem-${date6}.log`);
+          this.logFilePath = join7(logsDir, `claude-mem-${date6}.log`);
           this.logFileInitialized = true;
         } catch (error62) {
           if (firstAttemptToday) {
@@ -914,14 +916,14 @@ var init_openrouter_base_url = __esm({
 
 // src/shared/SettingsDefaultsManager.ts
 import { readFileSync as readFileSync5, existsSync as existsSync7, writeFileSync } from "fs";
-import { basename as basename3, dirname as dirname4, join as join8 } from "path";
+import { basename as basename3, dirname as dirname4, join as join9 } from "path";
 import { homedir as homedir6, hostname } from "os";
 import { parseEnv } from "util";
 function coercePersistedSettingValue(value) {
   return typeof value === "boolean" ? String(value) : value;
 }
 function envFileSetsAnthropicBaseUrl(settingsPath) {
-  const envFile = process.env.CLAUDE_MEM_ENV_FILE ?? join8(dirname4(settingsPath), ".env");
+  const envFile = process.env.CLAUDE_MEM_ENV_FILE ?? join9(dirname4(settingsPath), ".env");
   try {
     if (!existsSync7(envFile)) return false;
     const parsed = parseEnv(stripUtf8Bom(readFileSync5(envFile, "utf-8")));
@@ -947,7 +949,7 @@ function hasRetiredOpenRouterDefault(flatSettings) {
   return baseUrl === "" || isOpenRouterApiUrl(baseUrl);
 }
 function raisedDefaultMarkerPath(settingsPath, raised) {
-  return join8(dirname4(settingsPath), `.${basename3(settingsPath)}.${raised.markerTag}`);
+  return join9(dirname4(settingsPath), `.${basename3(settingsPath)}.${raised.markerTag}`);
 }
 function markRaisedDefaultDone(settingsPath, raised) {
   try {
@@ -1158,7 +1160,7 @@ var init_SettingsDefaultsManager = __esm({
         CLAUDE_MEM_QUOTA_THRESHOLD_SEVEN_DAY_OPUS: "0.93",
         CLAUDE_MEM_QUOTA_THRESHOLD_SEVEN_DAY_SONNET: "0.92",
         CLAUDE_MEM_QUOTA_THRESHOLD_OVERAGE: "0.95",
-        CLAUDE_MEM_DATA_DIR: join8(homedir6(), ".claude-mem"),
+        CLAUDE_MEM_DATA_DIR: join9(homedir6(), ".claude-mem"),
         CLAUDE_MEM_LOG_LEVEL: "INFO",
         CLAUDE_MEM_PYTHON_VERSION: "3.13",
         CLAUDE_CODE_PATH: "",
@@ -1201,7 +1203,7 @@ var init_SettingsDefaultsManager = __esm({
         CLAUDE_MEM_FOLDER_USE_LOCAL_MD: "false",
         // When true, writes to CLAUDE.local.md instead of CLAUDE.md
         CLAUDE_MEM_TRANSCRIPTS_ENABLED: "true",
-        CLAUDE_MEM_TRANSCRIPTS_CONFIG_PATH: join8(homedir6(), ".claude-mem", "transcript-watch.json"),
+        CLAUDE_MEM_TRANSCRIPTS_CONFIG_PATH: join9(homedir6(), ".claude-mem", "transcript-watch.json"),
         CLAUDE_MEM_CODEX_TRANSCRIPT_INGESTION: "false",
         // Codex subagent rollouts through the transcript watch: each one's tool
         // calls are new observer spend (the gateway allowance, or the user's own
@@ -1519,8 +1521,16 @@ var init_SettingsDefaultsManager = __esm({
         // only 'true' (any case) is on; 'false' or any other value = never check for or install an update
         CLAUDE_MEM_AUTO_UPDATE_PROMOTED_RELEASE_URL: "",
         // Empty = the built-in release switch (DEFAULT_PROMOTED_RELEASE_URL in src/services/auto-update/auto-update-check.ts), so a saved settings.json never pins it; tests and the sandbox run point it at a local server or a file:// path in settings.json, since the updater never reads its environment variable
-        CLAUDE_MEM_PROJECT_NAME_SOURCE: "path"
+        CLAUDE_MEM_PROJECT_NAME_SOURCE: "path",
         // 'path' (default) = folder/git-root basename; 'git-remote' = stable org/repo slug from the git `origin` URL (survives directory renames). Opt-in; default preserves existing behavior.
+        CLAUDE_MEM_PINPOINT_BRIDGE_ENABLED: "false",
+        // Opt-in Pinpoint runtime trace bridge (off by default).
+        CLAUDE_MEM_PINPOINT_BRIDGE_SKIP_OBSERVER: "false",
+        // Opt-in: skip passive observer LLM capture on sessions with .pinpoint/traces.jsonl when Pinpoint bridge is enabled.
+        CLAUDE_MEM_PINPOINT_BRIDGE_MAX_CHARS: "1500",
+        // Hard character cap for scrubbed Pinpoint bridge summaries.
+        CLAUDE_MEM_LIVING_MAP_MAX_TOKENS: "800"
+        // Token budget (~3200 chars) for Living Architecture Map injected at SessionStart.
       };
       static getAllDefaults() {
         return { ...this.DEFAULTS };
@@ -1558,7 +1568,7 @@ var init_SettingsDefaultsManager = __esm({
         result.CLAUDE_MEM_WORKER_HOST = this.normalizeWorkerHost(result.CLAUDE_MEM_WORKER_HOST);
         const dataDir = result.CLAUDE_MEM_DATA_DIR?.trim();
         if (dataDir && result.CLAUDE_MEM_TRANSCRIPTS_CONFIG_PATH === this.DEFAULTS.CLAUDE_MEM_TRANSCRIPTS_CONFIG_PATH) {
-          result.CLAUDE_MEM_TRANSCRIPTS_CONFIG_PATH = join8(expandHome(dataDir), "transcript-watch.json");
+          result.CLAUDE_MEM_TRANSCRIPTS_CONFIG_PATH = join9(expandHome(dataDir), "transcript-watch.json");
         }
         return result;
       }
@@ -3412,7 +3422,7 @@ var init_project_name = __esm({
 // src/services/work-view/session-project.mjs
 import { existsSync as existsSync11, realpathSync as realpathSync4 } from "node:fs";
 import { homedir as homedir8, tmpdir as tmpdir2 } from "node:os";
-import { basename as basename6, dirname as dirname5, join as join9, resolve as resolve3, sep as sep2 } from "node:path";
+import { basename as basename6, dirname as dirname5, join as join10, resolve as resolve3, sep as sep2 } from "node:path";
 function projectRoot(project, gitRemoteNames = useGitRemoteProjectNames()) {
   if (typeof project !== "string") return null;
   return gitRemoteNames ? project : project.split("/")[0];
@@ -3439,7 +3449,7 @@ function repoRootOf(path4, repoRootCache = /* @__PURE__ */ new Map()) {
       break;
     }
     visited.push(current);
-    if (existsSync11(join9(current, ".git"))) {
+    if (existsSync11(join10(current, ".git"))) {
       found = current;
       break;
     }
@@ -3469,7 +3479,7 @@ function pathsIn(toolInput, platform = process.platform) {
   const paths2 = [];
   for (const text6 of strings) for (const match of text6.matchAll(PATH_START)) {
     const raw = match[1].trim();
-    const path4 = raw.startsWith("~/") || platform === "win32" && raw.startsWith("~\\") ? join9(HOME, raw.slice(2)) : raw;
+    const path4 = raw.startsWith("~/") || platform === "win32" && raw.startsWith("~\\") ? join10(HOME, raw.slice(2)) : raw;
     if (path4.length > 1 && isAbsoluteOn(path4, platform) && !isAgentHome(path4)) paths2.push(path4);
   }
   return paths2;
@@ -3570,7 +3580,7 @@ var init_session_project = __esm({
     TEMP_PROJECT_NAMES = new Set(TEMP_FOLDERS.map((folder) => basename6(folder)).filter((name) => name && name !== "tmp"));
     CODEX_SCRATCH = /[/\\]Documents[/\\]Codex[/\\]\d{4}-\d{2}-\d{2}(?:[/\\]|$)/;
     PATH_START = /(?:^|[\s"'`=:(])((?:~[/\\]|\/|[A-Za-z]:[/\\])[^\n\r"'`;|&<>()]*)/g;
-    AGENT_HOMES = [".claude", ".codex", ".gemini", ".claude-mem", ".cursor"].map((name) => join9(HOME, name));
+    AGENT_HOMES = [".claude", ".codex", ".gemini", ".claude-mem", ".cursor"].map((name) => join10(HOME, name));
     isAgentHome = (path4) => AGENT_HOMES.some((home) => path4 === home || path4.startsWith(`${home}/`) || path4.startsWith(`${home}\\`));
     isAbsoluteOn = (path4, platform) => path4.startsWith("/") && !path4.startsWith("//") && !(platform === "win32" && path4.startsWith("/\\")) || platform === "win32" && /^[A-Za-z]:[/\\]/.test(path4);
     checkoutForPath = (path4, repoRootCache) => {
@@ -4935,7 +4945,7 @@ __export(request_judge_exports, {
   routeUndecided: () => routeUndecided,
   rulesJudge: () => rulesJudge
 });
-import { join as join10 } from "node:path";
+import { join as join11 } from "node:path";
 function bandFor(confidence) {
   if (!Number.isFinite(confidence)) throw new TypeError(`A judge's confidence must be a number, got ${confidence}.`);
   return confidence >= JOIN_THRESHOLD ? "join" : confidence >= SUGGEST_THRESHOLD ? "suggest" : "new";
@@ -5067,7 +5077,7 @@ async function routeUndecided({ dir = LEDGER_DIR, database, judge = null, now = 
   let working = ledger.groups;
   let readHash = readHashOf(ledger, "request-groups.json");
   const persist = () => {
-    if (apply) writeJsonAtomic(join10(dir, "request-groups.json"), working, { readHash });
+    if (apply) writeJsonAtomic(join11(dir, "request-groups.json"), working, { readHash });
   };
   for (; ; ) {
     const input2 = groupingInput({ ...ledger, groups: working }, database, { sinceEpoch, limit: Infinity, skip });
@@ -5188,7 +5198,7 @@ function decideSuggestion({ dir, database, conversationKey: conversationKey2, ac
     next.updatedAt = iso2(now);
   }
   if (writeGroups) writeGroups(next);
-  else writeJsonAtomic(join10(dir, "request-groups.json"), next);
+  else writeJsonAtomic(join11(dir, "request-groups.json"), next);
   return { status: next.suggestions[conversationKey2].status, requestId: next.conversations[conversationKey2] ?? null };
 }
 var DAY_MS, iso2, JOIN_THRESHOLD, SUGGEST_THRESHOLD, MAX_CANDIDATE_REQUESTS, MAX_DECISION_BODY_BYTES, DECISION_TIMEOUT_MS, JEV_MODEL, OPENROUTER_DECISIONS_URL, CONTEXT_PROMPTS, CONTEXT_PROMPT_CHARS, CONTEXT_RECORDED_TITLES, CONTEXT_TITLE_CHARS, PICK_INSTRUCTIONS, CHECK_INSTRUCTIONS, CHECK_CRITERIA, clean, rulesJudge;
@@ -5238,7 +5248,7 @@ import { createRequire } from "node:module";
 import { createHash as createHash6 } from "node:crypto";
 import { readFileSync as readFileSync9, readdirSync, statSync as statSync6 } from "node:fs";
 import { homedir as homedir9 } from "node:os";
-import { join as join11 } from "node:path";
+import { join as join12 } from "node:path";
 function placeholders(values2) {
   return values2.map(() => "?").join(",");
 }
@@ -5763,7 +5773,7 @@ function storyInput(groups, reviews, story, dismissedRules) {
 }
 function readRefreshStatus(dir) {
   try {
-    return readJson(join11(dir, "refresh.json"), null);
+    return readJson(join12(dir, "refresh.json"), null);
   } catch (error62) {
     if (error62 instanceof SyntaxError) return null;
     throw error62;
@@ -5771,24 +5781,24 @@ function readRefreshStatus(dir) {
 }
 function readLedger(dir = LEDGER_DIR) {
   const readHashes = {};
-  const groups = readJson(join11(dir, "request-groups.json"), emptyGroups(), readHashes, "request-groups.json");
+  const groups = readJson(join12(dir, "request-groups.json"), emptyGroups(), readHashes, "request-groups.json");
   const progress = {};
   let names = [];
   try {
-    names = readdirSync(join11(dir, "progress")).filter((name) => /^g_[0-9a-f]{12}\.json$/.test(name));
+    names = readdirSync(join12(dir, "progress")).filter((name) => /^g_[0-9a-f]{12}\.json$/.test(name));
   } catch (error62) {
     if (error62.code !== "ENOENT") throw error62;
   }
   for (const name of names) {
-    const entry = readJson(join11(dir, "progress", name), null, readHashes, `progress/${name}`);
+    const entry = readJson(join12(dir, "progress", name), null, readHashes, `progress/${name}`);
     if (entry?.groupId && groups.groups[entry.groupId]) progress[entry.groupId] = { ...entry, title: groups.groups[entry.groupId].title };
   }
   return {
     groups,
     progress,
-    story: readJson(join11(dir, "story.json"), null, readHashes, "story.json"),
+    story: readJson(join12(dir, "story.json"), null, readHashes, "story.json"),
     refresh: readRefreshStatus(dir),
-    agentWrittenPromptIds: new Set(readJson(join11(dir, AGENT_WRITTEN_PROMPTS_FILE), { promptIds: [] }).promptIds ?? []),
+    agentWrittenPromptIds: new Set(readJson(join12(dir, AGENT_WRITTEN_PROMPTS_FILE), { promptIds: [] }).promptIds ?? []),
     readHashes
   };
 }
@@ -6065,7 +6075,7 @@ function validateSubFocusAnswer(answer, input2, { coerce = false, recordPass = t
     return true;
   });
   const joining = /* @__PURE__ */ new Map();
-  const join14 = (subFocusId, anchors) => joining.set(subFocusId, [...joining.get(subFocusId) ?? [], ...anchors]);
+  const join15 = (subFocusId, anchors) => joining.set(subFocusId, [...joining.get(subFocusId) ?? [], ...anchors]);
   const ungrouped = [], newSubFocuses = [];
   for (const [index, group] of answer.groups.entries()) {
     const label = `groups[${index}]`;
@@ -6073,7 +6083,7 @@ function validateSubFocusAnswer(answer, input2, { coerce = false, recordPass = t
       refuse(`${label} names ${JSON.stringify(group?.subFocusId)}, which is not a listed sub focus. Use an exact subFocusId from "subFocuses", or put the requests in "newGroups".`);
       continue;
     }
-    join14(group.subFocusId, take(group.anchors, `${label}.anchors`));
+    join15(group.subFocusId, take(group.anchors, `${label}.anchors`));
   }
   for (const [index, group] of answer.newGroups.entries()) {
     const label = `newGroups[${index}]`;
@@ -6090,7 +6100,7 @@ function validateSubFocusAnswer(answer, input2, { coerce = false, recordPass = t
     const asked = Array.isArray(group.anchors) ? group.anchors.length : 0;
     const anchors = take(group.anchors, `${label}.anchors`);
     if (same) {
-      join14(same, anchors);
+      join15(same, anchors);
       continue;
     }
     if (anchors.length < SUB_FOCUS_MIN_REQUESTS) {
@@ -6176,7 +6186,7 @@ function option(args, name, fallback) {
   return value;
 }
 function openDatabase() {
-  const path4 = process.env.CLAUDE_MEM_DB ?? join11(DATA_DIR2, "claude-mem.db");
+  const path4 = process.env.CLAUDE_MEM_DB ?? join12(DATA_DIR2, "claude-mem.db");
   statSync6(path4);
   const { Database: Database3 } = createRequire(typeof __filename === "string" ? __filename : import.meta.url)("bun:sqlite");
   const database = new Database3(path4, { readonly: true, create: false });
@@ -6261,7 +6271,7 @@ function runCli(argv, { dir = LEDGER_DIR, database = null, now = Date.now(), pri
   if (command2 === "apply") {
     const ledger = readLedger(dir);
     const next = applyDecisions(ledger.groups, readInput(args[0] ?? "-"), { database: db(), now, excludedPromptIds: ledger.agentWrittenPromptIds });
-    writeJsonAtomic(join11(dir, "request-groups.json"), next, { readHash: readHashOf(ledger, "request-groups.json") });
+    writeJsonAtomic(join12(dir, "request-groups.json"), next, { readHash: readHashOf(ledger, "request-groups.json") });
     return print2({ groups: Object.keys(next.groups).length, conversations: Object.keys(next.conversations).length });
   }
   if (command2 === "pending" || command2 === "show") {
@@ -6299,7 +6309,7 @@ function runCli(argv, { dir = LEDGER_DIR, database = null, now = Date.now(), pri
     const previous = ledger.progress[reviewed.groupId];
     const unchanged = previous && JSON.stringify(storyFacts(previous)) === JSON.stringify(storyFacts(reviewed));
     const entry = { ...reviewed, checkedAt, changedAt: unchanged ? previous.changedAt ?? previous.checkedAt : checkedAt, readings: appendReading(ledger.progress[reviewed.groupId], { at: checkedAt, percent: reviewed.percent }) };
-    writeJsonAtomic(join11(dir, "progress", `${entry.groupId}.json`), entry, { readHash: readHashOf(ledger, `progress/${entry.groupId}.json`) });
+    writeJsonAtomic(join12(dir, "progress", `${entry.groupId}.json`), entry, { readHash: readHashOf(ledger, `progress/${entry.groupId}.json`) });
     return print2({
       recorded: entry.groupId,
       state: entry.state,
@@ -6326,7 +6336,7 @@ function runCli(argv, { dir = LEDGER_DIR, database = null, now = Date.now(), pri
     }
     if (titled) {
       groups.updatedAt = iso3(now);
-      writeJsonAtomic(join11(dir, "request-groups.json"), groups, { readHash: readHashOf(ledger, "request-groups.json") });
+      writeJsonAtomic(join12(dir, "request-groups.json"), groups, { readHash: readHashOf(ledger, "request-groups.json") });
     }
     return print2({ titled, kept: answer.titles.length - titled });
   }
@@ -6347,7 +6357,7 @@ function runCli(argv, { dir = LEDGER_DIR, database = null, now = Date.now(), pri
     const ledger = readLedger(dir);
     const fromOwnerGoals = (ledger.story?.preferences ?? []).filter((preference2) => preference2?.source === OWNER_GOALS_LIST);
     const story = { ...validated, preferences: [...validated.preferences, ...fromOwnerGoals], writtenAt: iso3(now) };
-    writeJsonAtomic(join11(dir, "story.json"), story, { readHash: readHashOf(ledger, "story.json") });
+    writeJsonAtomic(join12(dir, "story.json"), story, { readHash: readHashOf(ledger, "story.json") });
     return print2({ recorded: "story", preferences: story.preferences.length });
   }
   const focusQuestion = () => {
@@ -6397,8 +6407,8 @@ var init_request_groups = __esm({
     init_progress_states();
     init_atomic_json();
     init_request_projection();
-    DATA_DIR2 = process.env.CLAUDE_MEM_DATA_DIR || join11(homedir9(), ".claude-mem");
-    LEDGER_DIR = join11(DATA_DIR2, "work-view");
+    DATA_DIR2 = process.env.CLAUDE_MEM_DATA_DIR || join12(homedir9(), ".claude-mem");
+    LEDGER_DIR = join12(DATA_DIR2, "work-view");
     AGENT_WRITTEN_PROMPTS_FILE = "agent-written-prompts.json";
     DAY_MS2 = 864e5;
     GOALS_STALE_MS = DAY_MS2;
@@ -6449,12 +6459,12 @@ var init_request_groups = __esm({
 });
 
 // src/services/work-view/request-groups-cli.mjs
-import { join as join13 } from "node:path";
+import { join as join14 } from "node:path";
 
 // src/integrations/harness-worker.ts
 import { existsSync as existsSync6, readFileSync as readFileSync4 } from "node:fs";
 import { homedir as homedir5 } from "node:os";
-import { join as join7 } from "node:path";
+import { join as join8 } from "node:path";
 init_expand_home();
 init_hook_constants();
 init_install_port();
@@ -6546,11 +6556,11 @@ function warnPlainHttpRemoteToken(origin) {
 
 // src/integrations/harness-worker.ts
 function dataDirectory() {
-  return expandHome(process.env.CLAUDE_MEM_DATA_DIR || join7(homedir5(), ".claude-mem"));
+  return expandHome(process.env.CLAUDE_MEM_DATA_DIR || join8(homedir5(), ".claude-mem"));
 }
 function readHarnessSettingsFile(dataDir) {
   try {
-    const document = JSON.parse(readFileSync4(join7(dataDir, "settings.json"), "utf8").replace(/^\uFEFF/, ""));
+    const document = JSON.parse(readFileSync4(join8(dataDir, "settings.json"), "utf8").replace(/^\uFEFF/, ""));
     const nested = document?.env;
     return nested && typeof nested === "object" && !Array.isArray(nested) && Object.keys(nested).some((key) => key.startsWith("CLAUDE_MEM_")) ? nested : document ?? {};
   } catch {
@@ -6613,7 +6623,7 @@ import { existsSync as existsSync13 } from "node:fs";
 // src/services/work-view/shared-ledger-adapter.mjs
 init_request_groups();
 import { readFileSync as readFileSync10, readdirSync as readdirSync2, mkdirSync as mkdirSync4, renameSync as renameSync3, writeFileSync as writeFileSync3, unlinkSync as unlinkSync2, statSync as statSync7 } from "node:fs";
-import { join as join12 } from "node:path";
+import { join as join13 } from "node:path";
 import { createHash as createHash9, randomUUID as randomUUID3 } from "node:crypto";
 
 // src/services/work-view/agent-view.mjs
@@ -28317,7 +28327,7 @@ function observedFileHash(path4) {
   }
 }
 function writeTemporary(path4, value) {
-  mkdirSync4(join12(path4, ".."), { recursive: true });
+  mkdirSync4(join13(path4, ".."), { recursive: true });
   const temp = `${path4}.${randomUUID3()}.shared.tmp`;
   try {
     writeFileSync3(temp, `${JSON.stringify(value, null, 2)}
@@ -28391,7 +28401,7 @@ var SharedLedgerAdapter = class {
     const bases = Object.fromEntries([...knownKeys].map((key) => [key, shared.records.get(key)?.hash ?? prior.bases[key] ?? null]));
     this.db.prepare(`INSERT INTO my_work_file_state(name, observed_hash, bases, keys_json, pending_json, pending_delete) VALUES(?, ?, ?, ?, ?, ?)
       ON CONFLICT(name) DO UPDATE SET observed_hash=excluded.observed_hash, bases=excluded.bases,
-      keys_json=excluded.keys_json, pending_json=excluded.pending_json, pending_delete=excluded.pending_delete`).run(name, pending ? prior.observed_hash ?? observedFileHash(join12(this.directory, name)) : digest2(value), JSON.stringify(bases), JSON.stringify(keys), pending ? JSON.stringify(value) : null, Number(pending && pendingDelete));
+      keys_json=excluded.keys_json, pending_json=excluded.pending_json, pending_delete=excluded.pending_delete`).run(name, pending ? prior.observed_hash ?? observedFileHash(join13(this.directory, name)) : digest2(value), JSON.stringify(bases), JSON.stringify(keys), pending ? JSON.stringify(value) : null, Number(pending && pendingDelete));
   }
   localLedger() {
     try {
@@ -28399,7 +28409,7 @@ var SharedLedgerAdapter = class {
     } catch {
       const safe = (name, fallback) => {
         try {
-          return load(join12(this.directory, name)) ?? fallback;
+          return load(join13(this.directory, name)) ?? fallback;
         } catch {
           return fallback;
         }
@@ -28407,7 +28417,7 @@ var SharedLedgerAdapter = class {
       const groups = safe("request-groups.json", { groups: {}, conversations: {}, ignored: {} });
       const progress = {};
       try {
-        for (const name of readdirSync2(join12(this.directory, "progress"))) if (/^g_[a-f0-9]{12}\.json$/.test(name)) {
+        for (const name of readdirSync2(join13(this.directory, "progress"))) if (/^g_[a-f0-9]{12}\.json$/.test(name)) {
           const value = safe(`progress/${name}`, null);
           if (value) progress[name.slice(0, -5)] = value;
         }
@@ -28425,12 +28435,12 @@ var SharedLedgerAdapter = class {
   signature(captureActivity, dataVersion = this.db.prepare("PRAGMA data_version").get()) {
     const names = [...fixedFiles, "human-copy.json"];
     try {
-      names.push(...readdirSync2(join12(this.directory, "progress")).filter((name) => /^g_[a-f0-9]{12}\.json$/.test(name)).map((name) => `progress/${name}`));
+      names.push(...readdirSync2(join13(this.directory, "progress")).filter((name) => /^g_[a-f0-9]{12}\.json$/.test(name)).map((name) => `progress/${name}`));
     } catch {
     }
     const files = names.sort().map((name) => {
       try {
-        const stat = statSync7(join12(this.directory, name));
+        const stat = statSync7(join13(this.directory, name));
         return [name, stat.ino, stat.size, stat.mtimeMs];
       } catch {
         return [name, "missing"];
@@ -28492,7 +28502,7 @@ var SharedLedgerAdapter = class {
     try {
       this.db.transaction(() => {
         const prior = this.state(name);
-        if (readHash !== void 0 && (prior.pending_json !== null || ledgerFileHash(join12(this.directory, name)) !== readHash)) {
+        if (readHash !== void 0 && (prior.pending_json !== null || ledgerFileHash(join13(this.directory, name)) !== readHash)) {
           throw new Error(`Shared My Work: ${name} changed since this command read it (another writer saved a newer version${prior.pending_json !== null ? ", which is still being written to the file" : ""}), so this write was not saved: no shared record and no file were written. Run the command again.`);
         }
         const shared = this.shared();
@@ -28568,7 +28578,7 @@ var SharedLedgerAdapter = class {
     let temporary = null;
     try {
       const value = redactJsonStrings(stage.value);
-      const path4 = join12(this.directory, stage.name);
+      const path4 = join13(this.directory, stage.name);
       if (writeFile && value !== null) temporary = writeTemporary(path4, value);
       this.db.transaction(() => {
         if (this.state(stage.name).pending_json !== JSON.stringify(value)) return;
@@ -28617,11 +28627,11 @@ var SharedLedgerAdapter = class {
       if (this.state(name).pending_json !== JSON.stringify(redactJsonStrings(value))) return false;
       if (value === null) {
         try {
-          unlinkSync2(join12(this.directory, name));
+          unlinkSync2(join13(this.directory, name));
         } catch (error62) {
           if (error62.code !== "ENOENT") throw error62;
         }
-      } else rawWrite(join12(this.directory, name), value);
+      } else rawWrite(join13(this.directory, name), value);
       this.remember(name, value, updates, shared ?? this.shared(), false);
       return true;
     }).immediate();
@@ -28646,18 +28656,18 @@ var SharedLedgerAdapter = class {
   finishPendingFile(name) {
     return this.db.transaction(() => {
       const prior = this.state(name);
-      const current = load(join12(this.directory, name));
+      const current = load(join13(this.directory, name));
       if (prior.pending_json === null) return current;
       const originallyPending = JSON.parse(prior.pending_json);
       const pending = redactJsonStrings(originallyPending);
       if (current !== void 0 && digest2(current) !== prior.observed_hash && digest2(current) !== digest2(originallyPending) && digest2(current) !== digest2(pending)) throw new Error("Local file changed during an unfinished shared write");
       if (prior.pending_delete) {
         try {
-          unlinkSync2(join12(this.directory, name));
+          unlinkSync2(join13(this.directory, name));
         } catch (error62) {
           if (error62.code !== "ENOENT") throw error62;
         }
-      } else rawWrite(join12(this.directory, name), pending);
+      } else rawWrite(join13(this.directory, name), pending);
       this.remember(name, pending, this.updatesForFile(name, pending), this.shared(), false);
       return pending;
     }).immediate();
@@ -28727,13 +28737,13 @@ var SharedLedgerAdapter = class {
     let finishPending = false;
     const names = [.../* @__PURE__ */ new Set([...fixedFiles, ...this.db.prepare("SELECT name FROM my_work_file_state").all().map((row) => row.name)])];
     try {
-      names.push(...readdirSync2(join12(this.directory, "progress")).filter((name) => /^g_[a-f0-9]{12}\.json$/.test(name)).map((name) => `progress/${name}`));
+      names.push(...readdirSync2(join13(this.directory, "progress")).filter((name) => /^g_[a-f0-9]{12}\.json$/.test(name)).map((name) => `progress/${name}`));
     } catch (error62) {
       if (error62.code !== "ENOENT") throw error62;
     }
     for (const name of names) {
       try {
-        const current = this.state(name).pending_json !== null ? this.finishPendingFile(name) : load(join12(this.directory, name));
+        const current = this.state(name).pending_json !== null ? this.finishPendingFile(name) : load(join13(this.directory, name));
         if ((current !== void 0 || this.state(name).observed_hash !== null) && digest2(current) !== this.state(name).observed_hash) {
           const finish = this.beforeWrite(name, current ?? null);
           const finished = finish?.({ writeFile: digest2(current) !== digest2(finish.value) });
@@ -28762,7 +28772,7 @@ var SharedLedgerAdapter = class {
       if (value == null || this.errors.some((error62) => error62.file === name)) continue;
       const kinds = fileKinds(name);
       if (!shared.records.size || ![...shared.records.values()].some((record2) => kinds.includes(record2.kind))) continue;
-      if (digest2(load(join12(this.directory, name))) === digest2(value)) {
+      if (digest2(load(join13(this.directory, name))) === digest2(value)) {
         const prior = this.state(name);
         if (this.tombstoneKeys(name, shared).some((key) => prior.bases[key] !== shared.records.get(key).hash)) {
           this.remember(name, value, this.updatesForFile(name, value), shared, false);
@@ -28777,7 +28787,7 @@ var SharedLedgerAdapter = class {
       if (!record2.deleted) continue;
       const name = record2.kind === "story" && record2.key === "current" ? "story.json" : record2.kind === "progress" && /^g_[a-f0-9]{12}$/.test(record2.key) ? `progress/${record2.key}.json` : null;
       if (!name || this.errors.some((error62) => error62.file === name)) continue;
-      if (load(join12(this.directory, name)) === void 0) {
+      if (load(join13(this.directory, name)) === void 0) {
         if (this.state(name).bases[sharedRecordKey(record2.kind, record2.key)] !== record2.hash) this.remember(name, null, [], shared, false);
         continue;
       }
@@ -28788,7 +28798,7 @@ var SharedLedgerAdapter = class {
     let copies = {}, copyHash = null;
     if (captureActivity) {
       try {
-        copies = load(join12(this.directory, "human-copy.json"))?.entries ?? {};
+        copies = load(join13(this.directory, "human-copy.json"))?.entries ?? {};
         copyHash = digest2(copies);
       } catch (error62) {
         this.errors.push({ file: "human-copy.json", message: String(error62.message) });
@@ -28911,7 +28921,7 @@ async function saveFocus(body) {
   if (!response.ok) throw new Error(`worker refused /api/work-view/focus/router: ${response.status} ${text6}`);
   return JSON.parse(text6);
 }
-var settings = SettingsDefaultsManager.loadFromFile(join13(resolveDataDir(), "settings.json"), true, { readOnly: true });
+var settings = SettingsDefaultsManager.loadFromFile(join14(resolveDataDir(), "settings.json"), true, { readOnly: true });
 var localDeviceId = settings.CLAUDE_MEM_CLOUD_SYNC_DEVICE_ID ?? "";
 var sharedDatabase = null;
 var stopSharedWriter = null;
@@ -28919,17 +28929,17 @@ var writes = [];
 var command = process.argv[2];
 var writesLedger = ["apply", "record-progress", "record-titles", "record-story"].includes(command) || command === "judge" && process.argv.includes("--apply");
 function openSharedWriter() {
-  sharedDatabase = new Database2(join13(resolveDataDir(), "claude-mem.db"), { readwrite: true, create: false });
+  sharedDatabase = new Database2(join14(resolveDataDir(), "claude-mem.db"), { readwrite: true, create: false });
   sharedDatabase.exec(`PRAGMA busy_timeout = ${SQLITE_BUSY_TIMEOUT_MS}`);
   let adapter;
   try {
-    localDeviceId = ensureLocalDeviceIdentity(sharedDatabase, join13(resolveDataDir(), "settings.json"), localDeviceId);
-    adapter = new SharedLedgerAdapter(sharedDatabase, { directory: join13(resolveDataDir(), "work-view"), deviceId: localDeviceId });
+    localDeviceId = ensureLocalDeviceIdentity(sharedDatabase, join14(resolveDataDir(), "settings.json"), localDeviceId);
+    adapter = new SharedLedgerAdapter(sharedDatabase, { directory: join14(resolveDataDir(), "work-view"), deviceId: localDeviceId });
   } catch (error62) {
     if (!isTransientSqliteBusy(error62)) throw error62;
     throw new Error(`Another writer held the claude-mem database for longer than ${SQLITE_BUSY_TIMEOUT_MS} ms while this command prepared its shared write (device identity and file-state table), so nothing was saved. Run the command again.`, { cause: error62 });
   }
-  stopSharedWriter = registerSharedFileWriter(join13(resolveDataDir(), "work-view"), (name, value, options) => {
+  stopSharedWriter = registerSharedFileWriter(join14(resolveDataDir(), "work-view"), (name, value, options) => {
     let finish;
     try {
       finish = adapter.beforeWrite(name, value, options);
@@ -28961,7 +28971,7 @@ var print = (value) => {
 `;
 };
 try {
-  if (settings.CLAUDE_MEM_WORK_VIEW_SHARED_STATE === "true" && writesLedger && existsSync13(join13(resolveDataDir(), "claude-mem.db"))) openSharedWriter();
+  if (settings.CLAUDE_MEM_WORK_VIEW_SHARED_STATE === "true" && writesLedger && existsSync13(join14(resolveDataDir(), "claude-mem.db"))) openSharedWriter();
   await runCli(process.argv.slice(2), { saveFocus, localDeviceId, print });
 } catch (error62) {
   console.error(error62.message);

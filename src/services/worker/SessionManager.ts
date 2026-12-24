@@ -15,7 +15,10 @@ import { isSimpleTierMessage } from './session/tier-routing.js';
 import { claudeStandInStillServes } from '../../shared/claude-fallback-readiness.js';
 import { SettingsDefaultsManager } from '../../shared/SettingsDefaultsManager.js';
 import { isObserverCaptureEnabled } from '../../shared/observer-capture.js';
+import { shouldSkipObserverForPinpointBridge } from '../../shared/hook-constants.js';
 import { USER_SETTINGS_PATH } from '../../shared/paths.js';
+
+export { shouldSkipObserverForPinpointBridge };
 
 export const SESSION_END_WRAPUP_GRACE_MS = 5_000;
 
@@ -494,6 +497,13 @@ export class SessionManager {
    * the generator kick) — see HookSpool.drain.
    */
   queueObservation(sessionDbId: number, data: ObservationData, enqueuedAtEpochMs?: number): number {
+    if (shouldSkipObserverForPinpointBridge(process.env, data.cwd)) {
+      logger.debug('QUEUE', `SKIPPED_PINPOINT_BRIDGE | sessionDbId=${sessionDbId} | type=observation | cwd=${data.cwd}`, {
+        sessionId: sessionDbId,
+      });
+      return 0;
+    }
+
     let session = this.sessions.get(sessionDbId);
     if (!session) {
       session = this.initializeSession(sessionDbId);
@@ -538,6 +548,13 @@ export class SessionManager {
     enqueuedAtEpochMs?: number,
     cwd?: string,
   ): number {
+    if (shouldSkipObserverForPinpointBridge(process.env, cwd)) {
+      logger.debug('QUEUE', `SKIPPED_PINPOINT_BRIDGE | sessionDbId=${sessionDbId} | type=summarize | cwd=${cwd}`, {
+        sessionId: sessionDbId,
+      });
+      return 0;
+    }
+
     let session = this.sessions.get(sessionDbId);
     if (!session) {
       session = this.initializeSession(sessionDbId);
@@ -1047,6 +1064,10 @@ export class SessionManager {
     if (this.summarizeRescues.has(sessionDbId)) return false;
     this.summarizeRescues.add(sessionDbId);
     return true;
+  }
+
+  shouldSkipObserverForPinpointBridge(repoDir?: string, env: NodeJS.ProcessEnv = process.env): boolean {
+    return shouldSkipObserverForPinpointBridge(env, repoDir);
   }
 
   getMessageBuffer(): SessionMessageBuffer {

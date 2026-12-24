@@ -116,6 +116,8 @@ interface AgentLeadSections {
   healthWarning: string;
   /** The open work-state lists, or `''` (ContextInput.workStateSection). */
   workStateSection: string;
+  /** The Living Architecture Map section, or `''` (ContextInput.livingArchitectureMapSection). */
+  livingArchitectureMapSection: string;
 }
 
 /**
@@ -178,7 +180,7 @@ function buildAgentContextOutput(
 ): string {
   const parts = selectContextParts(observations, summaries, config, cwd, sessionId);
   const output: string[] = [...renderHeader(config, false)];
-  for (const section of [leads.healthWarning, leads.workStateSection]) {
+  for (const section of [leads.healthWarning, leads.workStateSection, leads.livingArchitectureMapSection]) {
     if (section) output.push(section, '');
   }
   output.push(...renderPreviouslySection(parts.priorMessages, false));
@@ -550,12 +552,13 @@ export function renderContextFromRows(
   const { observations, summaries } = rows;
   const { config, cwd } = scope;
   const workStateSection = input?.workStateSection ?? '';
+  const livingArchitectureMapSection = forHuman ? '' : (input?.livingArchitectureMapSection ?? '');
 
   if (observations.length === 0 && summaries.length === 0) {
     return {
       text: forHuman
         ? prependObserverHealthWarning(healthWarningForContext(input, true), renderHumanEmptyState(renderHeader(config, true)))
-        : renderAgentEmptyState(renderHeader(config, false), [healthWarningForContext(input), workStateSection]),
+        : renderAgentEmptyState(renderHeader(config, false), [healthWarningForContext(input), workStateSection, livingArchitectureMapSection]),
       stats: null,
     };
   }
@@ -570,7 +573,7 @@ export function renderContextFromRows(
     // terminal preview paints this same warning red after truncating (#4252).
     healthWarningForContext(input),
     (items, cfg, healthWarning) =>
-      buildAgentContextOutput(items, summaries, cfg, cwd, input?.session_id, { healthWarning, workStateSection }),
+      buildAgentContextOutput(items, summaries, cfg, cwd, input?.session_id, { healthWarning, workStateSection, livingArchitectureMapSection }),
     input?.full
       ? Number.POSITIVE_INFINITY
       : CONTEXT_OUTPUT_LIMIT - (input?.reserveChars ?? 0),
@@ -678,7 +681,8 @@ export async function generateContextWithStats(
   const rawDb = initializeDatabase();
   if (!rawDb) {
     const workStateSection = forHuman ? '' : input?.workStateSection ?? '';
-    return { text: [healthWarningForContext(input, forHuman), workStateSection].filter(Boolean).join('\n\n'), stats: null };
+    const livingArchitectureMapSection = forHuman ? '' : input?.livingArchitectureMapSection ?? '';
+    return { text: [healthWarningForContext(input, forHuman), workStateSection, livingArchitectureMapSection].filter(Boolean).join('\n\n'), stats: null };
   }
 
   try {

@@ -1,3 +1,6 @@
+import { existsSync } from 'fs';
+import { join } from 'path';
+
 /**
  * Claude Code's UserPromptSubmit timeout, the `timeout` (in seconds) of that
  * hook in plugin/hooks/hooks.json; a test pins the two together. The
@@ -148,4 +151,33 @@ export function getTimeout(baseTimeout: number): number {
   return process.platform === 'win32'
     ? Math.round(baseTimeout * HOOK_TIMEOUTS.WINDOWS_MULTIPLIER)
     : baseTimeout;
+}
+
+export const PINPOINT_TRACES_REL_PATH = join('.pinpoint', 'traces.jsonl');
+
+/**
+ * Opt-in gate for skipping passive observer capture on Pinpoint-traced sessions.
+ * Returns true only when CLAUDE_MEM_PINPOINT_BRIDGE_ENABLED === 'true',
+ * CLAUDE_MEM_PINPOINT_BRIDGE_SKIP_OBSERVER === 'true', and `.pinpoint/traces.jsonl`
+ * exists in `repoDir`. Untraced sessions return false so passive observer capture
+ * remains intact.
+ */
+export function shouldSkipObserverForPinpointBridge(
+  env: NodeJS.ProcessEnv = process.env,
+  repoDir?: string,
+): boolean {
+  if (env.CLAUDE_MEM_PINPOINT_BRIDGE_ENABLED !== 'true') {
+    return false;
+  }
+  if (env.CLAUDE_MEM_PINPOINT_BRIDGE_SKIP_OBSERVER !== 'true') {
+    return false;
+  }
+  if (!repoDir || repoDir.trim() === '') {
+    return false;
+  }
+  try {
+    return existsSync(join(repoDir, PINPOINT_TRACES_REL_PATH));
+  } catch {
+    return false;
+  }
 }
